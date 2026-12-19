@@ -41,10 +41,12 @@
   function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function isPlaceholder(s) { return /YOUR_[A-Z0-9_]+_\d+/.test(s) || s === HIDDEN; }
-  // Values that are obviously a stand-in the author typed: leave them, they are not secrets.
+  // Values that are plainly a stand-in the author typed (whole value, letters only after the first word): leave them.
+  // Anchored on purpose: a real secret that merely contains the word "example" must still be replaced.
   function isDummy(s) {
-    return /^(your|put|insert|replace|change|enter|add|my)[_\- ]/i.test(s) || /^<.*>$/.test(s) || /^x{4,}$/i.test(s) || /^\*{3,}$/.test(s) ||
-      /changeme|placeholder|dummy|redacted|example/i.test(s) || /^(true|false|null|undefined|none)$/i.test(s);
+    return /^<[^<>]*>$/.test(s) || /^x{4,}$/i.test(s) || /^\*{3,}$/.test(s) || /^(true|false|null|undefined|none)$/i.test(s) ||
+      /^(changeme|change_me|placeholder|dummy|redacted|example)$/i.test(s) ||
+      /^(your|my)[_\- ][A-Za-z_\- ]{2,40}$/i.test(s) || /^(put|insert|replace|change|enter|add)[_\- ][A-Za-z_\- ]{2,60}$/i.test(s);
   }
   function isExpr(s) { return /\{\{|\$\{/.test(s); }
   function looksSecret(v) { return /\d/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v) && v.length >= 16); }
@@ -342,6 +344,16 @@
     }
   }
 
+  // Object keys are never rewritten (that could merge two keys or break a reference), but a key that looks private is flagged.
+  function keyWarning(ctx, key, parts) {
+    if (key.length < 6 || ctx.keyWarned > 8) return;
+    var hit = key.replace(RX_EMAIL, function (m) { return emailOk(m) ? '\u0001' : m; }).indexOf('\u0001') >= 0 ||
+      FORMATS.some(function (f) { f.rx.lastIndex = 0; return f.rx.test(key); });
+    if (!hit) return;
+    ctx.keyWarned = (ctx.keyWarned || 0) + 1;
+    ctx.warn({ type: 'private-key-name', node: ctx.node, path: fmtPath(parts), message: 'A field name here looks like an email address or a key. Field names are not changed. Check it by hand.' });
+  }
+
   function visit(ctx, parent, key, parts) {
     var v = parent[key];
     if (typeof v === 'string') { parent[key] = textRules(ctx, v, parts); return; }
@@ -350,7 +362,7 @@
   }
 
   function visitObject(ctx, o, parts) {
-    var handled = {};
+    var handled = Object.create(null);
     if (o.__rl === true) {
       handleResourceLocator(ctx, o, parts);
       handled.value = handled.cachedResultName = handled.cachedResultUrl = true;
@@ -374,6 +386,7 @@
     var keys = Object.keys(o);
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
+      keyWarning(ctx, k, parts);
       if (handled[k]) continue;
       var val = o[k];
       if (typeof val === 'string' && val !== '' && k !== 'name' && k !== 'value') {
@@ -401,7 +414,8 @@
     return true;
   }
 
-  var NODE_SKIP = { name: 1, id: 1, type: 1, typeVersion: 1, position: 1 };
+  var NODE_SKIP = Object.create(null);
+  ['name', 'id', 'type', 'typeVersion', 'position'].forEach(function (k) { NODE_SKIP[k] = 1; });
   function processNode(ctx, node, index) {
     if (!isObj(node)) return;
     ctx.node = typeof node.name === 'string' && node.name ? node.name : '(node ' + (index + 1) + ')';
@@ -481,7 +495,7 @@
     processPinData(ctx, wf);
     ctx.node = '(workflow)'; ctx.type = '';
     Object.keys(wf).forEach(function (k) {
-      if (k === 'nodes' && isWf || k === 'connections' || k === 'pinData' || k === 'name' && isWf || k === 'id' && isWf || k === 'versionId') return;
+      if (k === 'nodes' && isWf || k === 'connections' || k === 'pinData' || k === 'id' && isWf || k === 'versionId') return;
       visit(ctx, wf, k, [k]);
     });
   }
@@ -536,7 +550,7 @@
       });
       ctx.node = '(workflow)';
       Object.keys(wf).forEach(function (k) {
-        if (k === 'nodes' || k === 'connections' || k === 'name' || k === 'id' || k === 'versionId') return;
+        if (k === 'nodes' || k === 'connections' || k === 'id' || k === 'versionId') return;
         if (k === 'pinData' && isObj(wf.pinData) && ctx.opts.pinData !== 'keep') return;
         if (k === 'pinData') { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; return; }
         sweepWalk(ctx, items, wf, k, [k], false);
