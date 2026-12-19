@@ -466,18 +466,27 @@
       delete wf.pinData;
       return;
     }
-    if (mode === 'values' && isObj(wf.pinData)) {
-      Object.keys(wf.pinData).forEach(function (nodeName) {
-        var c = { n: 0 };
-        wf.pinData[nodeName] = hideValues(wf.pinData[nodeName], c);
-        if (c.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, nodeName); ctx.findings[ctx.findings.length - 1].count = c.n; }
-      });
+    if (mode === 'values') {
+      if (isObj(wf.pinData)) {
+        Object.keys(wf.pinData).forEach(function (nodeName) {
+          var c = { n: 0 };
+          wf.pinData[nodeName] = hideValues(wf.pinData[nodeName], c);
+          if (c.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, nodeName); ctx.findings[ctx.findings.length - 1].count = c.n; }
+        });
+      } else {
+        // an unexpected shape (array, text, number) must not reach the output untouched
+        var c2 = { n: 0 };
+        wf.pinData = hideValues(wf.pinData, c2);
+        if (c2.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, '(workflow)'); ctx.findings[ctx.findings.length - 1].count = c2.n; }
+      }
       return;
     }
     // keep: ordinary rules still apply to what is inside
     if (isObj(wf.pinData)) {
       Object.keys(wf.pinData).forEach(function (nodeName) { ctx.node = nodeName; ctx.type = ''; visit(ctx, wf.pinData, nodeName, ['pinData']); });
       ctx.node = '(workflow)';
+    } else {
+      visit(ctx, wf, 'pinData', ['pinData']);
     }
   }
 
@@ -553,7 +562,11 @@
       Object.keys(wf).forEach(function (k) {
         if (k === 'nodes' || k === 'connections' || k === 'id' || k === 'versionId') return;
         if (k === 'pinData' && isObj(wf.pinData) && ctx.opts.pinData !== 'keep') return;
-        if (k === 'pinData') { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; return; }
+        if (k === 'pinData') {
+          if (isObj(wf.pinData)) { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; }
+          else sweepWalk(ctx, items, wf, 'pinData', ['pinData'], false);
+          return;
+        }
         sweepWalk(ctx, items, wf, k, [k], false);
       });
     });

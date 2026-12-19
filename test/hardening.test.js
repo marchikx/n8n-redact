@@ -75,3 +75,14 @@ for (const f of fs.readdirSync(SRC_DIR).filter((n) => /\.(js|html|css)$/.test(n)
     for (const re of FORBIDDEN) assert.ok(!re.test(text), `${f} matches ${re}`);
   });
 }
+
+test('pinData of an unexpected shape never reaches the output untouched (all three modes)', () => {
+  for (const pin of ['maria.lopez@northwind-supplies.com and Maria Lopez', ['maria.lopez@northwind-supplies.com'], 4242424242, null]) {
+    for (const mode of ['values', 'keep', 'remove']) {
+      const r = redact(JSON.stringify({ nodes: [], connections: {}, pinData: pin }), { pinData: mode });
+      assert.equal(r.ok, true);
+      assert.ok(!r.output.includes('maria.lopez@'), mode + ' ' + JSON.stringify(pin));
+      if (mode === 'values') assert.ok(!r.output.includes('Maria Lopez') && !r.output.includes('4242424242'), 'values ' + JSON.stringify(pin));
+    }
+  }
+});
