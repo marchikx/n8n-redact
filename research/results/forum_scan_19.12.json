@@ -1,0 +1,68 @@
+{
+ "scanned_at": "2026-12-19T00:09:23.782Z",
+ "posts_scanned": 8000,
+ "oldest": "2026-10-16T19:46:07.720Z",
+ "newest": "2026-12-18T23:26:39.971Z",
+ "posts_with_workflow_json": 168,
+ "posts_with_at_least_one_leak_type": 40,
+ "posts_with_real_looking_secret_literal": 0,
+ "by_type": {
+  "bearer": 2,
+  "known_prefix": 0,
+  "instance_url": 1,
+  "webhook_uuid_path": 1,
+  "instance_id": 17,
+  "email": 13,
+  "sensitive_literal": 12,
+  "credentials_block": 32,
+  "pin_data": 2,
+  "bearer_real_looking": 0,
+  "sensitive_literal_real_looking": 0
+ },
+ "example_post_ids_no_values": {
+  "bearer": [
+   "326888/5",
+   "326888/1"
+  ],
+  "known_prefix": [],
+  "instance_url": [
+   "309315/4"
+  ],
+  "webhook_uuid_path": [
+   "334781/1"
+  ],
+  "instance_id": [
+   "337445/1",
+   "336432/1",
+   "336081/1",
+   "332698/3",
+   "328014/1"
+  ],
+  "email": [
+   "337445/1",
+   "334933/1",
+   "334929/1",
+   "333513/1",
+   "332067/2"
+  ],
+  "sensitive_literal": [
+   "337573/1",
+   "333075/1",
+   "331952/1",
+   "330630/1",
+   "329879/4"
+  ],
+  "credentials_block": [
+   "337445/1",
+   "336779/1",
+   "336081/1",
+   "334946/1",
+   "334795/1"
+  ],
+  "pin_data": [
+   "326370/1",
+   "324538/1"
+  ]
+ },
+ "note": "leak types = bearer|known_prefix|instance_url|webhook_uuid_path|instance_id|email; credentials_block and pin_data are counted but are not leaks by themselves"
+}

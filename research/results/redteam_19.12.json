@@ -1,0 +1,223 @@
+{
+ "run_at": "2026-12-19T01:21:12.558Z",
+ "fragments": 20,
+ "fragments_with_a_survivor": 18,
+ "secrets_planted": 25,
+ "secrets_surviving": 23,
+ "in_scope_by_rules": {
+  "fragments": 10,
+  "with_a_survivor": 8,
+  "planted": 11,
+  "surviving": 9
+ },
+ "outside_the_rules": {
+  "fragments": 10,
+  "with_a_survivor": 10,
+  "planted": 14,
+  "surviving": 14
+ },
+ "engine_failed_on": [],
+ "rows": [
+  {
+   "id": 1,
+   "place": "stringified JSON in HTTP body",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 2,
+   "place": "percent-encoded userinfo in git URL",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 3,
+   "place": "postgres DSN in Set field",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 1,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 0
+  },
+  {
+   "id": 4,
+   "place": "Bearer%20 inside Cookie header",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 1,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 0
+  },
+  {
+   "id": 5,
+   "place": "dotenv block in Code node",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 2,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 2
+  },
+  {
+   "id": 6,
+   "place": "aws configure command, unprefixed key",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 7,
+   "place": "Twilio SID+token in node notes",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 2,
+   "secrets_planted": 2,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 2
+  },
+  {
+   "id": 8,
+   "place": "curl -u in sticky note",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 9,
+   "place": "form-encoded raw body, bracketed names",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 10,
+   "place": "%40 email in URL query",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 11,
+   "place": "\"at/dot\" email in email body",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 12,
+   "place": "odd-format phone in Telegram text",
+   "in_scope_by_rules": true,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 13,
+   "place": "customer full name in Slack text",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 1,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 14,
+   "place": "IBAN in HTTP body parameter",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 15,
+   "place": "private IPs in Set fields",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 2,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 2
+  },
+  {
+   "id": 16,
+   "place": "internal hostname in proxy option",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 17,
+   "place": "hard-coded shared secret in If node",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 2,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 18,
+   "place": "workflow staticData value",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 19,
+   "place": "street address in SQL query",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 1,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 1
+  },
+  {
+   "id": 20,
+   "place": "Airtable and Notion ids in URLs",
+   "in_scope_by_rules": false,
+   "engine_ok": true,
+   "replacements": 0,
+   "secrets_planted": 3,
+   "secrets_not_in_workflow": 0,
+   "secrets_surviving": 3
+  }
+ ],
+ "note": "Counts only. A secret \"survives\" if its exact text is still in any string or key of the output."
+}

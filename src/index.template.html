@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--CSP-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redact an n8n workflow before you share it</title>
+<meta name="description" content="Free, no sign-up. Paste an n8n workflow JSON and get a copy without keys, emails, webhook paths, credential names, your instance ID and pinned data. Runs in your browser tab.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f1f3f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a2030'/%3E%3Crect x='6' y='9' width='20' height='5' rx='1' fill='%23fff'/%3E%3Crect x='6' y='18' width='13' height='5' rx='1' fill='%23b4123f'/%3E%3C/svg%3E">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#input">Skip to the paste box</a>
+<header class="site">
+  <div class="wrap">
+    <span class="brand" translate="no"><span class="bar">n8n</span>redact</span>
+    <span class="tagline">Free, no sign-up, runs in this tab</span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Redact an n8n workflow before you share it</h1>
+      <p class="lede">Paste the workflow JSON. You get a copy where keys, emails, webhook paths, credential names, your instance ID and pinned data are replaced by readable placeholders, so the person helping you can still follow it. <strong>Nothing is sent or stored.</strong> <a href="#verify">Check it yourself</a> or <a href="https://github.com/marchikx/n8n-redact/blob/main/src/redact.js">read the code</a> (open source, MIT).</p>
+    </section>
+
+    <p class="boot" id="boot" role="alert">This page's script did not start, so nothing can be redacted here. Reload the page. If this message stays, please <a href="https://github.com/marchikx/n8n-redact/issues/new">open an issue</a>.</p>
+
+    <noscript><p class="nojs">This page needs JavaScript to work. It makes no network requests, and the script is in this one file.</p></noscript>
+
+    <div class="work">
+      <div class="col-in">
+        <label class="field" for="input">Workflow JSON</label>
+        <textarea id="input" name="workflow-json" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-hint" placeholder='{ "nodes": [ … ], "connections": { … } }'></textarea>
+        <p class="hint" id="input-hint">In n8n: select all nodes, press Ctrl&nbsp;+&nbsp;C, paste here. Or choose Download in the workflow menu and drop the file on this box.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="go">Redact</button>
+          <input type="file" id="file" class="sr-only" accept=".json,application/json,text/plain">
+          <label class="btn secondary" for="file">Open a .json file</label>
+          <button type="button" class="btn link" id="sample">Try with a sample</button>
+        </div>
+
+        <details class="options" id="options">
+          <summary>Choose what is replaced</summary>
+          <div class="options-body">
+            <fieldset id="rules"></fieldset>
+            <div>
+              <label class="field-title" for="pin">Pinned data (test data saved inside the workflow)</label>
+              <select id="pin">
+                <option value="values" selected>Hide the values, keep the structure</option>
+                <option value="remove">Remove it</option>
+                <option value="keep">Keep it (keys and emails in it are still replaced)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="col-out" aria-live="off">
+        <p class="out-empty" id="empty">The redacted copy appears here.</p>
+        <div id="result" hidden>
+          <div class="out-head">
+            <h2 id="result-title" tabindex="-1">Replaced 0 things</h2>
+          </div>
+          <p class="counts" id="counts"></p>
+          <p id="status" class="sr-only" role="status"></p>
+          <div id="messages"></div>
+          <pre id="output" translate="no" tabindex="0" aria-label="Redacted workflow JSON"></pre>
+          <textarea id="shadow" class="sr-only" tabindex="-1" aria-hidden="true" readonly></textarea>
+          <div class="copy-row">
+            <button type="button" class="btn primary" id="copy">Copy redacted JSON</button>
+            <button type="button" class="btn secondary" id="download">Download .json</button>
+            <span class="copy-status" id="copy-status" role="status"></span>
+          </div>
+          <p class="after">Read the copy before you post it. The page does not know your customers' names, your own domain or other plain words in free text: search for those yourself. Stuck with the workflow itself? <a id="mail-help" href="mailto:andrii@solurasystems.com?subject=n8n%20workflow%20(ref%3A%20forum-redact)&amp;body=What%20goes%20wrong%3A%0A%0AHow%20often%3A%0A%0AWhich%20apps%3A%0A%0A">Email me one sentence about what goes wrong</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="report" id="report" aria-labelledby="report-title" hidden>
+      <h2 id="report-title">What was replaced</h2>
+      <div id="report-body"></div>
+      <div id="look" hidden>
+        <h2 id="look-title" class="look-title">Left as it is, check by hand</h2>
+        <ul class="plain" id="look-list"></ul>
+      </div>
+    </section>
+
+    <section class="verify" id="verify" aria-labelledby="verify-title">
+      <h2 id="verify-title">Check that nothing leaves this tab</h2>
+      <ol>
+        <li>Save this page (Ctrl+S), turn your internet off, and open the saved file. It works the same.</li>
+        <li>Open your browser's developer tools and the Network tab, then paste a workflow and press Redact. The list stays empty.</li>
+        <li>This is one file of about {{LINES}} lines, with its own security policy at the top that blocks every connection. Its SHA-256 is in <a href="https://github.com/marchikx/n8n-redact/blob/main/docs/index.html.sha256">the repository</a>, next to <a href="https://github.com/marchikx/n8n-redact/blob/main/src/redact.js">the code that does the work</a>.</li>
+      </ol>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">What it does not do</h2>
+      <p>It recognises the places where n8n and the usual APIs keep secrets and personal data. A key in an odd spot, a name inside a node title, or a customer's name in a text field can slip through. That is why the long strings it left alone are listed under the result. The matching rules are in <a href="https://github.com/marchikx/n8n-redact/blob/main/README.md">the README</a>, with the known gaps.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Made by Andrii, “Marchik” on the n8n community forum. I build and repair n8n automations and API integrations.</p>
+    <p>Missed something? <a id="issue" href="https://github.com/marchikx/n8n-redact/issues/new">Open an issue</a> or <a id="mail-miss" href="mailto:andrii@solurasystems.com?subject=n8n%20redact%3A%20it%20missed%20something%20(ref%3A%20forum-redact)&amp;body=What%20it%20missed%20(please%20use%20an%20invented%20example%2C%20not%20your%20real%20data)%3A%0A%0A">send me an invented example</a>.</p>
+  </div>
+</footer>
+
+<script>
+/*JS*/
+</script>
+</body>
+</html>

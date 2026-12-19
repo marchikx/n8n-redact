@@ -1,0 +1,15 @@
+{
+  "name": "n8n-redact",
+  "version": "0.1.0",
+  "description": "Remove secrets and private data from an n8n workflow JSON in your browser before you share it.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node scripts/build.mjs",
+    "mutate": "node scripts/mutate.mjs",
+    "mutate:page": "node scripts/mutate-build.mjs",
+    "check": "npm run build && npm test && npm run mutate && npm run mutate:page"
+  },
+  "engines": { "node": ">=20" }
+}

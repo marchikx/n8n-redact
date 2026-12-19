@@ -1,0 +1,122 @@
+{
+ "run_at": "2026-12-19T01:20:39.037Z",
+ "engine_rules": 13,
+ "window": {
+  "from": "2026-10-16T19:46:07.720Z",
+  "to": "2026-12-18T23:26:39.971Z"
+ },
+ "pages": 161,
+ "posts_fetched": 8050,
+ "posts_in_window": 8000,
+ "posts_with_workflow_signature": 168,
+ "posts_with_a_parsed_workflow": 166,
+ "json_blocks": 174,
+ "parsed_ok": 172,
+ "parse_failed": {
+  "total": 2,
+  "truncated_or_cut": 2,
+  "other": 0
+ },
+ "engine_ok": 172,
+ "output_parses": 172,
+ "nodes_equal": 172,
+ "connections_equal": 172,
+ "idempotent": 172,
+ "not_idempotent": 0,
+ "total_nodes": 1377,
+ "total_replacements": 677,
+ "post_raw_has": {
+  "bearer": 2,
+  "known_prefix": 0,
+  "instance_url": 1,
+  "webhook_uuid_path": 1,
+  "instance_id": 17,
+  "email": 13,
+  "sensitive_literal": 12
+ },
+ "input_has": {
+  "bearer": 2,
+  "known_prefix": 0,
+  "instance_url": 1,
+  "webhook_uuid_path": 1,
+  "instance_id": 17,
+  "email": 8,
+  "sensitive_literal": 12
+ },
+ "output_has": {
+  "bearer": 0,
+  "known_prefix": 0,
+  "instance_url": 0,
+  "webhook_uuid_path": 0,
+  "instance_id": 0,
+  "email": 0,
+  "sensitive_literal": 0
+ },
+ "input_literal_real_looking": 0,
+ "output_standin_literals_left_alone": 11,
+ "rule_hits": {
+  "named-secrets": {
+   "jsons": 9,
+   "replacements": 9
+  },
+  "bearer-basic": {
+   "jsons": 0,
+   "replacements": 0
+  },
+  "token-formats": {
+   "jsons": 0,
+   "replacements": 0
+  },
+  "url-secrets": {
+   "jsons": 4,
+   "replacements": 4
+  },
+  "text-assignments": {
+   "jsons": 4,
+   "replacements": 4
+  },
+  "credentials": {
+   "jsons": 30,
+   "replacements": 165
+  },
+  "webhook-paths": {
+   "jsons": 38,
+   "replacements": 80
+  },
+  "instance-url": {
+   "jsons": 2,
+   "replacements": 6
+  },
+  "instance-ids": {
+   "jsons": 27,
+   "replacements": 36
+  },
+  "resource-ids": {
+   "jsons": 58,
+   "replacements": 184
+  },
+  "emails": {
+   "jsons": 8,
+   "replacements": 12
+  },
+  "phones": {
+   "jsons": 8,
+   "replacements": 10
+  },
+  "pin-data": {
+   "jsons": 2,
+   "replacements": 167
+  }
+ },
+ "warnings_by_type": {
+  "possible-secret": 30
+ },
+ "jsons_with_look_list": 13,
+ "share_with_look_list": 7.6,
+ "failures": {
+  "post_ids": [],
+  "kinds": {}
+ },
+ "seconds": 236,
+ "note": "Counters only. No post text, values or names are stored. output_has are matches of the forum_scan.mjs patterns in the REDACTED output (for literals under secret-looking names only values that look real count); they should be 0. post_raw_has counts the whole post text, input_has only the JSON block."
+}

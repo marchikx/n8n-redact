@@ -1,0 +1,50 @@
+{
+  "name": "Incoming orders",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "%%WEBHOOK_UUID%%",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "%%WEBHOOK_UUID%%"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://acme-ops.app.n8n.cloud/webhook/%%WEBHOOK_ID%%",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Forward to second workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ { \"received\": true } }}", "options": {} },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [440, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Forward to second workflow", "type": "main", "index": 0 }]] },
+    "Forward to second workflow": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "errorWorkflow": "Hd5YjEq9ZfK3pLwA" },
+  "id": "Mw3NcHd5YjEq9ZfK",
+  "meta": { "instanceId": "%%INSTANCE_ID%%" }
+}
