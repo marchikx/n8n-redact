@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1iwaNdhYHbD8+8zI/iiI+17UqHin6OFmv1YrD7o/4Ls='; style-src 'sha256-47MWNS+oQ59Hk9Rbu0mLcGmXwIqDp0yrUJbr5Ebhe8o='; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e9+daNEishlCvMf/y3iL224eyhbr4/nHrKHeE/o7MDc='; style-src 'sha256-0Cb+ayKwx6hEDY3OYJ8jhvcz4Sz7MOQCaZGyV7FStcE='; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redact an n8n workflow before you share it</title>
 <meta name="description" content="Free, no sign-up. Paste an n8n workflow JSON and get a copy without keys, emails, webhook paths, credential names, your instance ID and pinned data. Runs in your browser tab.">
@@ -153,6 +153,8 @@ section.about p { max-width: 44rem; margin-top: 0.6rem; }
 footer.site { margin-top: 3rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 0.9375rem; }
 footer.site p { max-width: 44rem; }
 footer.site p + p { margin-top: 0.5rem; }
+.boot { max-height: 0; overflow: hidden; margin: 0; padding: 0 1rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; animation: boot-in 0.01s linear 1.5s forwards; }
+@keyframes boot-in { to { max-height: 10rem; padding: 1rem; margin-top: 1rem; } }
 .nojs { padding: 1rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; margin-top: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,6 +178,8 @@ footer.site p + p { margin-top: 0.5rem; }
       <h1 id="title">Redact an n8n workflow before you share it</h1>
       <p class="lede">Paste the workflow JSON. You get a copy where keys, emails, webhook paths, credential names, your instance ID and pinned data are replaced by readable placeholders, so the person helping you can still follow it. <strong>Nothing is sent or stored.</strong> <a href="#verify">Check it yourself</a> or <a href="https://github.com/marchikx/n8n-redact/blob/main/src/redact.js">read the code</a> (open source, MIT).</p>
     </section>
+
+    <p class="boot" id="boot" role="alert">This page's script did not start, so nothing can be redacted here. Reload the page. If this message stays, please <a href="https://github.com/marchikx/n8n-redact/issues/new">open an issue</a>.</p>
 
     <noscript><p class="nojs">This page needs JavaScript to work. It makes no network requests, and the script is in this one file.</p></noscript>
 
@@ -1018,6 +1022,8 @@ footer.site p + p { margin-top: 0.5rem; }
   var $ = function (id) { return document.getElementById(id); };
   var input = $('input'), output = $('output'), shadow = $('shadow'), pin = $('pin'), rulesBox = $('rules');
   var lastText = '';
+  // The "script did not start" notice is only ever shown (by CSS, after 1.5 s) when this script never ran.
+  if ($('boot')) $('boot').remove();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var GROUPS = [

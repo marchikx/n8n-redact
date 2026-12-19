@@ -141,6 +141,8 @@ section.about p { max-width: 44rem; margin-top: 0.6rem; }
 footer.site { margin-top: 3rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 0.9375rem; }
 footer.site p { max-width: 44rem; }
 footer.site p + p { margin-top: 0.5rem; }
+.boot { max-height: 0; overflow: hidden; margin: 0; padding: 0 1rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; animation: boot-in 0.01s linear 1.5s forwards; }
+@keyframes boot-in { to { max-height: 10rem; padding: 1rem; margin-top: 1rem; } }
 .nojs { padding: 1rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; margin-top: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {

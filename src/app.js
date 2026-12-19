@@ -5,6 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var input = $('input'), output = $('output'), shadow = $('shadow'), pin = $('pin'), rulesBox = $('rules');
   var lastText = '';
+  // The "script did not start" notice is only ever shown (by CSS, after 1.5 s) when this script never ran.
+  if ($('boot')) $('boot').remove();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var GROUPS = [
