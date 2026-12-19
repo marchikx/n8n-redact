@@ -503,7 +503,8 @@
   // A secret found by a structured rule is replaced everywhere else it appears as well.
   function sweepable(it) {
     var v = it.value;
-    if (it.cat === 'CREDENTIAL_NAME' || it.cat === 'RESOURCE_NAME') return v.length >= 6;
+    // Names are only swept when they are distinctive (several words or long): a tab called "Orders" must not rewrite every "Orders" in the file.
+    if (it.cat === 'CREDENTIAL_NAME' || it.cat === 'RESOURCE_NAME') return v.length >= 12 || (/\s/.test(v) && v.length >= 8);
     if (it.cat === 'WEBHOOK_PATH') return v.length >= 12 && looksSecret(v);
     if (it.cat === 'N8N_HOST') return v.length >= 8;
     return v.length >= 8 && (/\d/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v)));

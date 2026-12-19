@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QjphEXLaICYWSu9OFXonPiuECwT5V/bKDISHy6/TzY8='; style-src 'sha256-xq1h+wkxaqOn2YBlW5cUmGkzmtXLKM4bS2KaqotYNMY='; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redact an n8n workflow before you share it</title>
+<meta name="description" content="Free, no sign-up. Paste an n8n workflow JSON and get a copy without keys, emails, webhook paths, credential names, your instance ID and pinned data. Runs in your browser tab.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f1f3f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a2030'/%3E%3Crect x='6' y='9' width='20' height='5' rx='1' fill='%23fff'/%3E%3Crect x='6' y='18' width='13' height='5' rx='1' fill='%23b4123f'/%3E%3C/svg%3E">
+<style>
+:root {
+  --page: #f1f3f6;
+  --paper: #ffffff;
+  --ink: #141922;
+  --muted: #4a5364;
+  --line: #cdd3dd;
+  --bar: #1a2030;
+  --accent: #b4123f;
+  --accent-dark: #8e0c30;
+  --focus: #1f4fd8;
+  --ok: #0f6b3d;
+  --warn-bg: #fff4db;
+  --warn-ink: #6b4200;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; -webkit-tap-highlight-color: rgba(180, 18, 63, 0.15); }
+a, button, summary, label, select { touch-action: manipulation; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 6.4vw, 3.25rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.0625rem; font-family: var(--sans); font-weight: 650; line-height: 1.3; }
+p { margin: 0; }
+a { color: var(--accent-dark); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre, textarea, .mono { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+.skip { position: absolute; left: 0.75rem; top: -4rem; background: var(--ink); color: #fff; padding: 0.6rem 0.9rem; border-radius: 6px; z-index: 5; }
+.skip:focus { top: 0.75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+header.site { padding-block: 0.9rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+header.site .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 1.125rem; }
+.brand .bar { display: inline-block; background: var(--bar); color: #fff; padding: 0 0.35em; border-radius: 3px; font-family: var(--mono); font-size: 0.82em; font-weight: 600; margin-right: 0.3em; }
+.tagline { color: var(--muted); font-size: 0.9375rem; }
+
+.intro { padding-block: 1.75rem 1.25rem; }
+.intro p.lede { margin-top: 0.9rem; max-width: 40rem; color: var(--muted); }
+.intro p.lede strong { color: var(--ink); font-weight: 600; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-bottom: 2rem; }
+.work > * { min-width: 0; }
+@media (min-width: 62rem) { .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+label.field, .field-title { display: block; font-weight: 650; margin-bottom: 0.4rem; }
+.hint { color: var(--muted); font-size: 0.9375rem; margin-top: 0.4rem; }
+textarea#input {
+  width: 100%; min-height: 11rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
+  background: var(--paper); color: var(--ink); border: 1px solid #98a2b3; border-radius: 8px;
+  font-size: 0.875rem; line-height: 1.5; tab-size: 2;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+textarea#input.dragging { border-color: var(--accent); background: #fff7f9; box-shadow: 0 0 0 3px rgba(180, 18, 63, 0.18); }
+@media (min-width: 62rem) { textarea#input { min-height: 22rem; } }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; align-items: center; }
+.btn {
+  appearance: none; border: 1px solid transparent; border-radius: 8px; padding: 0 1.1rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center;
+  font: 600 1rem/1 var(--sans); cursor: pointer; text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-dark); }
+.btn.secondary { background: var(--paper); color: var(--ink); border-color: #98a2b3; }
+.btn.secondary:hover { border-color: var(--ink); }
+.btn.link { background: none; color: var(--accent-dark); padding-inline: 0.3rem; text-decoration: underline; text-underline-offset: 0.18em; }
+#file:focus-visible + label.btn { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+details.options { margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+details.options > summary { cursor: pointer; padding: 0.8rem 1rem; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+details.options[open] > summary { border-bottom: 1px solid var(--line); }
+.options-body { padding: 0.5rem 1rem 1rem; display: grid; gap: 1rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-weight: 650; padding: 0; margin-bottom: 0.25rem; }
+.check { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.5rem; padding: 0.4rem 0; align-items: start; }
+.check input { width: 1.25rem; height: 1.25rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
+.check .t { font-weight: 550; display: block; }
+.check .h { color: var(--muted); font-size: 0.875rem; display: block; line-height: 1.4; }
+select { font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; border: 1px solid #98a2b3; border-radius: 8px; background: var(--paper); color: var(--ink); max-width: 100%; }
+
+.out-empty { color: var(--muted); border: 1px dashed #98a2b3; border-radius: 8px; padding: 1.1rem 1rem; display: none; }
+@media (min-width: 62rem) { .out-empty { display: block; } .out-empty.hide { display: none; } }
+#result[hidden] { display: none; }
+.out-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.out-head h2 { font-size: 1.375rem; }
+.out-head h2:focus { outline: none; }
+.counts { color: var(--muted); font-size: 0.9375rem; margin-top: 0.35rem; font-variant-numeric: tabular-nums; }
+.notice { margin-top: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); font-size: 0.9375rem; }
+.notice.warn { background: var(--warn-bg); border-color: #e7c675; color: var(--warn-ink); }
+.notice.err { background: #fdecef; border-color: #e8a3b2; color: #7a0d2c; margin-top: 0.75rem; }
+pre#output {
+  margin: 0.75rem 0 0; padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid #98a2b3; border-radius: 8px;
+  font-size: 0.8125rem; line-height: 1.55; max-height: 26rem; overflow: auto; white-space: pre; tab-size: 2;
+}
+pre#output:focus-visible { outline-offset: 0; }
+.chip {
+  display: inline-block; background: var(--bar); color: #fff; padding: 0 0.35em; margin-inline: 0.05em; border-radius: 3px;
+  font-family: var(--mono); font-size: 0.95em; line-height: 1.45; white-space: nowrap; animation: stamp 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 28ms);
+}
+@keyframes stamp { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.copy-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; align-items: center; }
+.copy-status { color: var(--ok); font-weight: 600; min-height: 1.5rem; }
+.copy-status.fail { color: #7a0d2c; }
+.after { margin-top: 0.9rem; color: var(--muted); font-size: 0.9375rem; }
+
+section.report { margin-top: 1.75rem; }
+.node-block { padding-block: 0.8rem; border-top: 1px solid var(--line); }
+.node-block:first-of-type { border-top: 0; }
+.node-block ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.node-block li { display: grid; gap: 0.15rem 0.75rem; font-size: 0.9375rem; }
+@media (min-width: 40rem) { .node-block li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: baseline; } }
+.path { font-family: var(--mono); font-size: 0.8125rem; overflow-wrap: anywhere; color: var(--ink); }
+.what { color: var(--muted); }
+.ph { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: baseline; }
+.ph small { color: var(--muted); }
+ul.plain { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+ul.plain li { margin: 0.3rem 0; }
+
+section.verify, section.about { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+section.verify ol { margin: 0.75rem 0 0; padding-left: 1.3rem; max-width: 44rem; }
+section.verify li { margin: 0.5rem 0; padding-left: 0.2rem; }
+section.about p { max-width: 44rem; margin-top: 0.6rem; }
+.hash { font-family: var(--mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
+
+footer.site { margin-top: 3rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 0.9375rem; }
+footer.site p { max-width: 44rem; }
+footer.site p + p { margin-top: 0.5rem; }
+.nojs { padding: 1rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .btn:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#input">Skip to the paste box</a>
+<header class="site">
+  <div class="wrap">
+    <span class="brand" translate="no"><span class="bar">n8n</span>redact</span>
+    <span class="tagline">Free, no sign-up, runs in this tab</span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Redact an n8n workflow before you share it</h1>
+      <p class="lede">Paste the workflow JSON. You get a copy where keys, emails, webhook paths, credential names, your instance ID and pinned data are replaced by readable placeholders, so the person helping you can still follow it. <strong>Nothing is sent or stored.</strong> <a href="#verify">Check it yourself</a>.</p>
+    </section>
+
+    <noscript><p class="nojs">This page needs JavaScript to work. It makes no network requests, and the script is in this one file.</p></noscript>
+
+    <div class="work">
+      <div class="col-in">
+        <label class="field" for="input">Workflow JSON</label>
+        <textarea id="input" name="workflow-json" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-hint" placeholder='{ "nodes": [ … ], "connections": { … } }'></textarea>
+        <p class="hint" id="input-hint">In n8n: select all nodes, press Ctrl&nbsp;+&nbsp;C, paste here. Or choose Download in the workflow menu and drop the file on this box.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="go">Redact</button>
+          <input type="file" id="file" class="sr-only" accept=".json,application/json,text/plain">
+          <label class="btn secondary" for="file">Open a .json file</label>
+          <button type="button" class="btn link" id="sample">Try with a sample</button>
+        </div>
+
+        <details class="options" id="options">
+          <summary>Choose what is replaced</summary>
+          <div class="options-body">
+            <fieldset id="rules"></fieldset>
+            <div>
+              <label class="field-title" for="pin">Pinned data (test data saved inside the workflow)</label>
+              <select id="pin">
+                <option value="values" selected>Hide the values, keep the structure</option>
+                <option value="remove">Remove it</option>
+                <option value="keep">Keep it (keys and emails in it are still replaced)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="col-out" aria-live="off">
+        <p class="out-empty" id="empty">The redacted copy appears here.</p>
+        <div id="result" hidden>
+          <div class="out-head">
+            <h2 id="result-title" tabindex="-1">Replaced 0 things</h2>
+          </div>
+          <p class="counts" id="counts"></p>
+          <p id="status" class="sr-only" role="status"></p>
+          <div id="messages"></div>
+          <pre id="output" translate="no" tabindex="0" aria-label="Redacted workflow JSON"></pre>
+          <textarea id="shadow" class="sr-only" tabindex="-1" aria-hidden="true" readonly></textarea>
+          <div class="copy-row">
+            <button type="button" class="btn primary" id="copy">Copy redacted JSON</button>
+            <button type="button" class="btn secondary" id="download">Download .json</button>
+            <span class="copy-status" id="copy-status" role="status"></span>
+          </div>
+          <p class="after">Read the copy before you post it: this page cannot know everything in your workflow. Stuck with the workflow itself? <a id="mail-help" href="mailto:andrii@solurasystems.com?subject=n8n%20workflow%20(ref%3A%20forum-redact)&amp;body=What%20goes%20wrong%3A%0A%0AHow%20often%3A%0A%0AWhich%20apps%3A%0A%0A">Email me one sentence about what goes wrong</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="report" id="report" aria-labelledby="report-title" hidden>
+      <h2 id="report-title">What was replaced</h2>
+      <div id="report-body"></div>
+      <div id="look" hidden>
+        <h2 id="look-title" class="look-title">Left as it is, check by hand</h2>
+        <ul class="plain" id="look-list"></ul>
+      </div>
+    </section>
+
+    <section class="verify" id="verify" aria-labelledby="verify-title">
+      <h2 id="verify-title">Check that nothing leaves this tab</h2>
+      <ol>
+        <li>Save this page (Ctrl+S), turn your internet off, and open the saved file. It works the same.</li>
+        <li>Open your browser's developer tools and the Network tab, then paste a workflow and press Redact. The list stays empty.</li>
+        <li>This is one file of about 1200 lines, with its own security policy at the top that blocks every connection. Its SHA-256 is in <a href="https://github.com/marchikx/n8n-redact/blob/main/docs/index.html.sha256">the repository</a>, next to <a href="https://github.com/marchikx/n8n-redact/blob/main/src/redact.js">the code that does the work</a>.</li>
+      </ol>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">What it does not do</h2>
+      <p>It recognises the places where n8n and the usual APIs keep secrets and personal data. A key in an odd spot, a name inside a node title, or a customer's name in a text field can slip through. That is why the long strings it left alone are listed under the result. The matching rules are in <a href="https://github.com/marchikx/n8n-redact/blob/main/README.md">the README</a>, with the known gaps.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Made by Andrii, “Marchik” on the n8n community forum. I build and repair n8n automations and API integrations.</p>
+    <p>Missed something? <a id="issue" href="https://github.com/marchikx/n8n-redact/issues/new">Open an issue</a> or <a id="mail-miss" href="mailto:andrii@solurasystems.com?subject=n8n%20redact%3A%20it%20missed%20something%20(ref%3A%20forum-redact)&amp;body=What%20it%20missed%20(please%20use%20an%20invented%20example%2C%20not%20your%20real%20data)%3A%0A%0A">send me an invented example</a>.</p>
+  </div>
+</footer>
+
+<script>
+/*! n8n-redact: removes secrets and private data from an n8n workflow JSON. Runs in the browser and in Node, no dependencies, no network. MIT. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.N8nRedact = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+
+  // The thirteen rules. `group` is only for the page; every rule can be switched off with options.rules[id] = false.
+  var RULES = [
+    { id: 'named-secrets', group: 'secrets', label: 'Values under secret-looking names', hint: 'Headers, query parameters, body fields and Set fields called Authorization, api_key, token, password, secret and similar.' },
+    { id: 'bearer-basic', group: 'secrets', label: 'Bearer and Basic values', hint: 'The value after "Bearer" or "Basic" in any text.' },
+    { id: 'token-formats', group: 'secrets', label: 'Known key formats', hint: 'Stripe, OpenAI, Slack, GitHub, AWS, Google, Telegram, JWT, SendGrid, private key blocks and a few more.' },
+    { id: 'url-secrets', group: 'secrets', label: 'Passwords and keys inside URLs', hint: 'user:password@host, ?api_key=..., Slack, Discord, Zapier, Make, Teams and Telegram bot URLs.' },
+    { id: 'text-assignments', group: 'secrets', label: 'Keys written inside text or code', hint: '"client_secret": "...", const apiKey = "...", DB_PASSWORD=... in JSON bodies, Code nodes and notes.' },
+    { id: 'credentials', group: 'identity', label: 'Credential IDs and names', hint: 'n8n exports the id and name of each credential, never its secret.' },
+    { id: 'webhook-paths', group: 'identity', label: 'Webhook paths and IDs', hint: 'The path of a Webhook node, webhookId, and the part after /webhook/ in a URL.' },
+    { id: 'instance-url', group: 'identity', label: 'Your n8n address', hint: '*.n8n.cloud and any host that serves /webhook/ URLs.' },
+    { id: 'instance-ids', group: 'identity', label: 'Instance and workflow IDs', hint: 'meta.instanceId, the workflow id, the error workflow and Execute Workflow targets.' },
+    { id: 'resource-ids', group: 'identity', label: 'Sheet, base and channel IDs and names', hint: 'Resource locators such as a Google Sheets document id, its cached name and URL. AI model names stay.' },
+    { id: 'emails', group: 'people', label: 'Email addresses', hint: 'Everywhere, including notes and credential names. example.com addresses stay.' },
+    { id: 'phones', group: 'people', label: 'Phone numbers', hint: 'International (+34 612 345 678), US (415-555-0132) and fields called phone or mobile.' },
+    { id: 'pin-data', group: 'data', label: 'Pinned data', hint: 'Test data saved inside the workflow. Choose to hide the values, remove it, or keep it.' },
+  ];
+  var RULE_LABEL = {};
+  RULES.forEach(function (r) { RULE_LABEL[r.id] = r.label; });
+
+  var PREFIX = {
+    API_KEY: 'YOUR_API_KEY', TOKEN: 'YOUR_TOKEN', PASSWORD: 'YOUR_PASSWORD', SECRET: 'YOUR_SECRET', BASIC_AUTH: 'YOUR_BASIC_AUTH',
+    PRIVATE_KEY: 'YOUR_PRIVATE_KEY', USER: 'YOUR_USER', WEBHOOK_SECRET: 'YOUR_WEBHOOK_SECRET', CREDENTIAL_ID: 'YOUR_CREDENTIAL_ID',
+    CREDENTIAL_NAME: 'YOUR_CREDENTIAL_NAME', WEBHOOK_PATH: 'YOUR_WEBHOOK_PATH', WEBHOOK_ID: 'YOUR_WEBHOOK_ID', N8N_HOST: 'YOUR_N8N_HOST',
+    INSTANCE_ID: 'YOUR_INSTANCE_ID', WORKFLOW_ID: 'YOUR_WORKFLOW_ID', RESOURCE_ID: 'YOUR_RESOURCE_ID', RESOURCE_NAME: 'YOUR_RESOURCE_NAME',
+    RESOURCE_URL: 'YOUR_RESOURCE_URL', EMAIL: 'YOUR_EMAIL', PHONE: 'YOUR_PHONE',
+  };
+  var HIDDEN = '[redacted]';
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // small helpers
+  // ---------------------------------------------------------------------------------------------------------------
+  function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function isPlaceholder(s) { return /YOUR_[A-Z0-9_]+_\d+/.test(s) || s === HIDDEN; }
+  // Values that are plainly a stand-in the author typed (whole value, letters only after the first word): leave them.
+  // Anchored on purpose: a real secret that merely contains the word "example" must still be replaced.
+  function isDummy(s) {
+    return /^<[^<>]*>$/.test(s) || /^x{4,}$/i.test(s) || /^\*{3,}$/.test(s) || /^(true|false|null|undefined|none)$/i.test(s) ||
+      /^(changeme|change_me|placeholder|dummy|redacted|example)$/i.test(s) ||
+      /^(your|my)[_\- ][A-Za-z_\- ]{2,40}$/i.test(s) || /^(put|insert|replace|change|enter|add)[_\- ][A-Za-z_\- ]{2,60}$/i.test(s);
+  }
+  function isExpr(s) { return /\{\{|\$\{/.test(s); }
+  function looksSecret(v) { return /\d/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v) && v.length >= 16); }
+  function fmtPath(parts) {
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (typeof p === 'number') out += '[' + p + ']';
+      else if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(p)) out += (out ? '.' : '') + p;
+      else out += '[' + JSON.stringify(p) + ']';
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // context: counters, the value -> placeholder map, findings, switches
+  // ---------------------------------------------------------------------------------------------------------------
+  function Ctx(opts) {
+    this.opts = opts;
+    this.counters = {};
+    this.map = Object.create(null);     // original value -> placeholder (one value, one placeholder, everywhere)
+    this.sweepList = [];                // values found by structured rules, to be replaced everywhere else too
+    this.findings = [];
+    this.index = Object.create(null);
+    this.warnings = [];
+    this.node = '(workflow)';
+    this.type = '';
+  }
+  Ctx.prototype.on = function (id) { return this.opts.rules[id] !== false; };
+  Ctx.prototype.next = function (cat) { this.counters[cat] = (this.counters[cat] || 0) + 1; return this.counters[cat]; };
+  Ctx.prototype.place = function (cat, value, rule) {
+    var key = cat === 'EMAIL' ? value.toLowerCase() : cat === 'PHONE' ? value.replace(/\D/g, '') : value;
+    if (this.map[key] !== undefined) return this.map[key];
+    var n = this.next(cat);
+    var ph = cat === 'EMAIL' ? PREFIX.EMAIL + '_' + n + '@example.com' : PREFIX[cat] + '_' + n;
+    this.map[key] = ph;
+    if (cat !== 'EMAIL' && cat !== 'PHONE') this.sweepList.push({ value: value, ph: ph, cat: cat, rule: rule });
+    return ph;
+  };
+  Ctx.prototype.record = function (rule, parts, ph, node) {
+    var nodeName = node || this.node, path = fmtPath(parts);
+    var key = nodeName + '\u0000' + rule + '\u0000' + path;
+    var f = this.index[key];
+    if (f) { f.count += 1; if (f.placeholders.indexOf(ph) < 0 && f.placeholders.length < 8) f.placeholders.push(ph); return; }
+    f = { rule: rule, label: RULE_LABEL[rule], node: nodeName, path: path, placeholders: [ph], count: 1 };
+    this.index[key] = f; this.findings.push(f);
+  };
+  Ctx.prototype.warn = function (w) { this.warnings.push(w); };
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // names that mean "secret"
+  // ---------------------------------------------------------------------------------------------------------------
+  function nameCat(name, loose) {
+    var n = String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!n || n.length > 60) return null;
+    var e = function (s) { return n.length >= s.length && n.slice(n.length - s.length) === s; };
+    if (n === 'pwd' || n === 'pass' || e('password') || e('passwd') || e('passphrase')) return 'PASSWORD';
+    if (e('secret') || e('secretkey') || e('privatekey') || e('signingkey') || e('encryptionkey') || e('signature') || n.indexOf('secretaccesskey') >= 0) return 'SECRET';
+    if (e('token') || n === 'authorization' || n === 'proxyauthorization' || n === 'bearer' || n === 'jwt' || n === 'cookie' || n === 'setcookie' || e('sessionid')) return 'TOKEN';
+    if (e('apikey') || e('accesskey') || e('subscriptionkey') || e('authkey') || e('licensekey') || n === 'appkey') return 'API_KEY';
+    if (loose && (n === 'key' || n === 'auth' || n === 'sig' || n === 'apikeyvalue')) return n === 'auth' ? 'TOKEN' : n === 'sig' ? 'SECRET' : 'API_KEY';
+    return null;
+  }
+  function isPhoneName(name) { return /^(phone|mobile|tel|telephone|cell|cellphone|whatsapp|fax)(number|no|num)?$/.test(String(name).toLowerCase().replace(/[^a-z0-9]/g, '')); }
+
+  // Replace the literal secret in `value`; keep a leading "=", and a scheme word such as "Bearer ".
+  function replaceNamed(ctx, rule, value, cat, parts) {
+    var lead = value.charAt(0) === '=' ? '=' : '';
+    var v = lead ? value.slice(1) : value;
+    if (!v || isExpr(v) || isPlaceholder(v) || isDummy(v) || /^(Bearer|Basic|Token|Digest)$/i.test(v)) return null;
+    var scheme = '', secret = v, m = /^(Bearer|Basic|Token|Digest)[ \t]+([\s\S]+)$/i.exec(v);
+    if (m) {
+      scheme = v.slice(0, v.length - m[2].length);
+      secret = m[2];
+      if (isExpr(secret) || isPlaceholder(secret) || isDummy(secret)) return null;
+      if (/^basic$/i.test(m[1])) cat = 'BASIC_AUTH'; else if (/^bearer$/i.test(m[1])) cat = 'TOKEN';
+    }
+    var ph = ctx.place(cat, secret, rule);
+    ctx.record(rule, parts, ph);
+    return lead + scheme + ph;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // text rules: applied to every string
+  // ---------------------------------------------------------------------------------------------------------------
+  var RX_USERINFO = /\b([a-z][a-z0-9+.\-]*:\/\/)([^\/\s:@"'<>{}\\]+):([^\/\s@"'<>{}\\]+)@/gi;
+  var RX_QS = /([?&;])([A-Za-z0-9_.\-]{2,40})=([^&#\s"'<>\\]+)/g;
+  var HOOKS = [
+    { rx: /(https:\/\/hooks\.slack\.com\/(?:services|triggers|workflows)\/)([A-Za-z0-9\/_-]{8,})/g, cat: 'WEBHOOK_SECRET' },
+    { rx: /(https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/)(\d+\/[A-Za-z0-9._-]{20,})/g, cat: 'WEBHOOK_SECRET' },
+    { rx: /(https:\/\/hooks\.zapier\.com\/hooks\/catch\/)(\d+\/[A-Za-z0-9]+)/g, cat: 'WEBHOOK_SECRET' },
+    { rx: /(https:\/\/hook\.[a-z0-9.]*make\.com\/)([A-Za-z0-9]{16,})/g, cat: 'WEBHOOK_SECRET' },
+    { rx: /(https:\/\/[a-z0-9-]+\.webhook\.office\.com\/webhook[a-z0-9]*\/)([A-Za-z0-9@\-\/_.]{16,})/g, cat: 'WEBHOOK_SECRET' },
+    { rx: /(https:\/\/api\.telegram\.org\/(?:file\/)?bot)(\d{6,}:[A-Za-z0-9_-]{30,})/g, cat: 'TOKEN' },
+  ];
+
+  function urlSecrets(ctx, s, parts) {
+    s = s.replace(RX_USERINFO, function (m, scheme, user, pass) {
+      if (isPlaceholder(user) || isPlaceholder(pass) || isDummy(pass)) return m;
+      var u = ctx.place('USER', user, 'url-secrets'), p = ctx.place('PASSWORD', pass, 'url-secrets');
+      ctx.record('url-secrets', parts, p);
+      return scheme + u + ':' + p + '@';
+    });
+    s = s.replace(RX_QS, function (m, sep, name, val) {
+      var cat = nameCat(name, true);
+      if (!cat || isExpr(val) || isPlaceholder(val) || isDummy(val)) return m;
+      var ph = ctx.place(cat, val, 'url-secrets');
+      ctx.record('url-secrets', parts, ph);
+      return sep + name + '=' + ph;
+    });
+    HOOKS.forEach(function (h) {
+      s = s.replace(h.rx, function (m, head, secret) {
+        if (isPlaceholder(secret)) return m;
+        var ph = ctx.place(h.cat, secret, 'url-secrets');
+        ctx.record('url-secrets', parts, ph);
+        return head + ph;
+      });
+    });
+    return s;
+  }
+
+  var RX_BB = /\b(Bearer|Basic)([ \t]+)([A-Za-z0-9._~+\/=-]{8,})/gi;
+  function bearerBasic(ctx, s, parts) {
+    return s.replace(RX_BB, function (m, scheme, gap, tok) {
+      if (isPlaceholder(tok) || isDummy(tok) || !looksSecret(tok)) return m;
+      var ph = ctx.place(/^basic$/i.test(scheme) ? 'BASIC_AUTH' : 'TOKEN', tok, 'bearer-basic');
+      ctx.record('bearer-basic', parts, ph);
+      return scheme + gap + ph;
+    });
+  }
+
+  var FORMATS = [
+    { rx: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, cat: 'PRIVATE_KEY' },
+    { rx: /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}/g, cat: 'API_KEY' },
+    { rx: /\bwhsec_[A-Za-z0-9]{16,}/g, cat: 'SECRET' },
+    { rx: /\bsk-[A-Za-z0-9_-]{20,}/g, cat: 'API_KEY' },
+    { rx: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20,})/g, cat: 'API_KEY' },
+    { rx: /\bxox[abprs]-[A-Za-z0-9-]{10,}/g, cat: 'TOKEN' },
+    { rx: /\bxapp-[A-Za-z0-9-]{10,}/g, cat: 'TOKEN' },
+    { rx: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g, cat: 'API_KEY' },
+    { rx: /\bAIza[0-9A-Za-z_-]{35}/g, cat: 'API_KEY' },
+    { rx: /\bya29\.[0-9A-Za-z_-]{20,}/g, cat: 'TOKEN' },
+    { rx: /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g, cat: 'TOKEN' },
+    { rx: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, cat: 'TOKEN' },
+    { rx: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, cat: 'API_KEY' },
+    { rx: /\b(?:secret_[A-Za-z0-9]{40,}|ntn_[A-Za-z0-9]{30,})/g, cat: 'API_KEY' },
+    { rx: /\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}/g, cat: 'API_KEY' },
+    { rx: /\bhf_[A-Za-z0-9]{30,}/g, cat: 'API_KEY' },
+    { rx: /\b[a-f0-9]{32}-us\d{1,2}\b/g, cat: 'API_KEY' },
+    { rx: /\bshp(?:at|ss|ca|pa)_[a-f0-9]{32}/g, cat: 'API_KEY' },
+    { rx: /\bnpm_[A-Za-z0-9]{36}/g, cat: 'API_KEY' },
+  ];
+  function tokenFormats(ctx, s, parts) {
+    FORMATS.forEach(function (f) {
+      s = s.replace(f.rx, function (m) {
+        if (isPlaceholder(m)) return m;
+        var ph = ctx.place(f.cat, m, 'token-formats');
+        ctx.record('token-formats', parts, ph);
+        return ph;
+      });
+    });
+    return s;
+  }
+
+  var RX_QUOTED = /(["'`]?)([A-Za-z_][A-Za-z0-9_.\-]{1,40})\1(\s*[:=]\s*)(["'`])((?:\\.|(?!\4)[^\\\r\n]){4,300}?)\4/g;
+  var RX_ENV = /\b([A-Za-z][A-Za-z0-9_]{2,40})=([^\s&"'`;<>]{6,})/g;
+  function textAssignments(ctx, s, parts) {
+    s = s.replace(RX_QUOTED, function (m, q1, name, sep, q2, val) {
+      var cat = nameCat(name, false);
+      if (!cat) return m;
+      var nv = replaceNamed(ctx, 'text-assignments', val, cat, parts);
+      return nv === null ? m : q1 + name + q1 + sep + q2 + nv + q2;
+    });
+    s = s.replace(RX_ENV, function (m, name, val) {
+      var cat = nameCat(name, false);
+      if (!cat) return m;
+      var nv = replaceNamed(ctx, 'text-assignments', val, cat, parts);
+      return nv === null ? m : name + '=' + nv;
+    });
+    return s;
+  }
+
+  function isReservedHost(h) {
+    h = h.toLowerCase();
+    return !/[a-z]/.test(h.replace(/\./g, '')) || h === 'localhost' || /(^|\.)(localhost|test|invalid|example|local|internal)$/.test(h) ||
+      /(^|\.)example\.(com|org|net)$/.test(h) || h === 'host.docker.internal' || /^your_/i.test(h);
+  }
+  var RX_HOOKURL = /\b(https?:\/\/)([A-Za-z0-9.\-]+)(:\d+)?(\/(?:webhook|webhook-test|webhook-waiting)\/)([^\s"'<>?#{}]+)?/gi;
+  var RX_CLOUD = /\b(https?:\/\/)([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.n8n\.cloud)\b/gi;
+  function n8nUrls(ctx, s, parts) {
+    s = s.replace(RX_HOOKURL, function (m, scheme, host, port, mid, tail) {
+      var h = host, t = tail || '';
+      if (ctx.on('instance-url') && !isReservedHost(host) && !/^(docs|community|www)\./i.test(host)) {
+        h = ctx.place('N8N_HOST', host, 'instance-url');
+        ctx.record('instance-url', parts, h);
+        port = '';
+      }
+      if (ctx.on('webhook-paths') && t && !isPlaceholder(t) && !isExpr(t)) {
+        t = ctx.place('WEBHOOK_PATH', t, 'webhook-paths');
+        ctx.record('webhook-paths', parts, t);
+      }
+      return scheme + h + (port || '') + mid + t;
+    });
+    if (ctx.on('instance-url')) {
+      s = s.replace(RX_CLOUD, function (m, scheme, host) {
+        if (/^(app|www|docs|community|n8n)\.n8n\.cloud$|^n8n\.cloud$/i.test(host)) return m;
+        var ph = ctx.place('N8N_HOST', host, 'instance-url');
+        ctx.record('instance-url', parts, ph);
+        return scheme + ph;
+      });
+    }
+    return s;
+  }
+
+  var FILE_EXT = /^(png|jpe?g|gif|svg|webp|css|js|json|ts|map|ico|woff2?|ttf|mp4|pdf)$/i;
+  var RX_EMAIL = /[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,24}/g;
+  function emailOk(m) {
+    var at = m.lastIndexOf('@'), local = m.slice(0, at), domain = m.slice(at + 1).toLowerCase();
+    if (isPlaceholder(local)) return false;
+    if (/(^|\.)example\.(com|org|net)$/.test(domain) || /\.(test|invalid|localhost|example)$/.test(domain)) return false;
+    if (FILE_EXT.test(domain.slice(domain.lastIndexOf('.') + 1))) return false;
+    return true;
+  }
+  function emails(ctx, s, parts) {
+    return s.replace(RX_EMAIL, function (m) {
+      if (!emailOk(m)) return m;
+      var ph = ctx.place('EMAIL', m, 'emails');
+      ctx.record('emails', parts, ph);
+      return ph;
+    });
+  }
+
+  var RX_PHONE_INTL = /\+\d[\d ()\-.]{6,18}\d/g;
+  var RX_PHONE_US = /(^|[^\w.\-])(\(?\d{3}\)?[ .\-]\d{3}[ .\-]\d{4})(?![\w\-])/g;
+  function digits(s) { return s.replace(/\D/g, ''); }
+  function phones(ctx, s, parts) {
+    s = s.replace(RX_PHONE_INTL, function (m, off, str) {
+      var d = digits(m).length;
+      if (d < 8 || d > 15 || (off > 0 && /[\w.]/.test(str.charAt(off - 1)))) return m;
+      var ph = ctx.place('PHONE', m, 'phones');
+      ctx.record('phones', parts, ph);
+      return ph;
+    });
+    s = s.replace(RX_PHONE_US, function (m, pre, num) {
+      var ph = ctx.place('PHONE', num, 'phones');
+      ctx.record('phones', parts, ph);
+      return pre + ph;
+    });
+    return s;
+  }
+
+  function textRules(ctx, s, parts) {
+    if (s.length < 4) return s;
+    if (ctx.on('url-secrets')) s = urlSecrets(ctx, s, parts);
+    if (ctx.on('bearer-basic')) s = bearerBasic(ctx, s, parts);
+    if (ctx.on('token-formats')) s = tokenFormats(ctx, s, parts);
+    if (ctx.on('text-assignments')) s = textAssignments(ctx, s, parts);
+    if (ctx.on('instance-url') || ctx.on('webhook-paths')) s = n8nUrls(ctx, s, parts);
+    if (ctx.on('emails')) s = emails(ctx, s, parts);
+    if (ctx.on('phones')) s = phones(ctx, s, parts);
+    return s;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // structure walk
+  // ---------------------------------------------------------------------------------------------------------------
+  var MODEL_NODE = /langchain|openai|anthropic|ollama|mistral|gemini|groq|deepseek|cohere|huggingface/i;
+  var MODEL_VALUE = /^(gpt|o\d|claude|gemini|llama|mistral|text-|davinci|dall-e|whisper|tts|command|deepseek|qwen|gemma|phi|grok|chatgpt|sonar|ft:)/i;
+
+  function handleResourceLocator(ctx, o, parts) {
+    var isWf = /executeWorkflow$/i.test(ctx.type) && parts[parts.length - 1] === 'workflowId';
+    var modelish = MODEL_NODE.test(ctx.type) || (typeof o.value === 'string' && MODEL_VALUE.test(o.value));
+    if (typeof o.value === 'string' && o.value && !isExpr(o.value) && !isPlaceholder(o.value)) {
+      if (isWf && ctx.on('instance-ids')) {
+        var w = ctx.place('WORKFLOW_ID', o.value, 'instance-ids');
+        ctx.record('instance-ids', parts.concat('value'), w);
+        o.value = w;
+      } else if (!isWf && !modelish && ctx.on('resource-ids') && !/^gid=\d+$/.test(o.value) && o.value.length >= 4) {
+        var r = ctx.place('RESOURCE_ID', o.value, 'resource-ids');
+        ctx.record('resource-ids', parts.concat('value'), r);
+        o.value = r;
+      }
+    }
+    if (ctx.on('resource-ids') && !modelish) {
+      if (typeof o.cachedResultName === 'string' && o.cachedResultName && !isPlaceholder(o.cachedResultName)) {
+        var n = ctx.place('RESOURCE_NAME', o.cachedResultName, 'resource-ids');
+        ctx.record('resource-ids', parts.concat('cachedResultName'), n);
+        o.cachedResultName = n;
+      }
+      if (typeof o.cachedResultUrl === 'string' && o.cachedResultUrl && !isPlaceholder(o.cachedResultUrl)) {
+        var u = ctx.place('RESOURCE_URL', o.cachedResultUrl, 'resource-ids');
+        ctx.record('resource-ids', parts.concat('cachedResultUrl'), u);
+        o.cachedResultUrl = u;
+      }
+    }
+  }
+
+  // Object keys are never rewritten (that could merge two keys or break a reference), but a key that looks private is flagged.
+  function keyWarning(ctx, key, parts) {
+    if (key.length < 6 || ctx.keyWarned > 8) return;
+    var hit = key.replace(RX_EMAIL, function (m) { return emailOk(m) ? '\u0001' : m; }).indexOf('\u0001') >= 0 ||
+      FORMATS.some(function (f) { f.rx.lastIndex = 0; return f.rx.test(key); });
+    if (!hit) return;
+    ctx.keyWarned = (ctx.keyWarned || 0) + 1;
+    ctx.warn({ type: 'private-key-name', node: ctx.node, path: fmtPath(parts), message: 'A field name here looks like an email address or a key. Field names are not changed. Check it by hand.' });
+  }
+
+  function visit(ctx, parent, key, parts) {
+    var v = parent[key];
+    if (typeof v === 'string') { parent[key] = textRules(ctx, v, parts); return; }
+    if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) visit(ctx, v, i, parts.concat(i)); return; }
+    if (isObj(v)) visitObject(ctx, v, parts);
+  }
+
+  function visitObject(ctx, o, parts) {
+    var handled = Object.create(null);
+    if (o.__rl === true) {
+      handleResourceLocator(ctx, o, parts);
+      handled.value = handled.cachedResultName = handled.cachedResultUrl = true;
+    }
+    // {name, value} pairs: HTTP headers/query/body parameters, Set fields, response headers
+    if (typeof o.name === 'string' && typeof o.value === 'string' && !handled.value) {
+      var where = parts.join('.');
+      var loose = /header|query|body|form|param/i.test(where);
+      var cat = nameCat(o.name, loose);
+      var vp = parts.concat('value');
+      if (cat && ctx.on('named-secrets')) {
+        var nv = replaceNamed(ctx, 'named-secrets', o.value, cat, vp);
+        if (nv !== null) { o.value = nv; handled.value = true; }
+      }
+      if (!handled.value && ctx.on('phones') && isPhoneName(o.name) && /^[+\d][\d\s().\-]{6,}$/.test(o.value) && digits(o.value).length >= 7) {
+        var ph = ctx.place('PHONE', o.value, 'phones');
+        ctx.record('phones', vp, ph);
+        o.value = ph; handled.value = true;
+      }
+    }
+    var keys = Object.keys(o);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      keyWarning(ctx, k, parts);
+      if (handled[k]) continue;
+      var val = o[k];
+      if (typeof val === 'string' && val !== '' && k !== 'name' && k !== 'value') {
+        var c = ctx.on('named-secrets') ? nameCat(k, false) : null;
+        if (c) {
+          var r = replaceNamed(ctx, 'named-secrets', val, c, parts.concat(k));
+          if (r !== null) { o[k] = r; continue; }
+        }
+        if (ctx.on('phones') && isPhoneName(k) && /^[+\d][\d\s().\-]{6,}$/.test(val) && digits(val).length >= 7) {
+          var p2 = ctx.place('PHONE', val, 'phones');
+          ctx.record('phones', parts.concat(k), p2);
+          o[k] = p2; continue;
+        }
+      }
+      visit(ctx, o, k, parts.concat(k));
+    }
+  }
+
+  function setPlaceholder(ctx, obj, key, cat, rule, parts) {
+    var v = obj[key];
+    if (typeof v !== 'string' || !v || isExpr(v) || isPlaceholder(v)) return false;
+    var ph = ctx.place(cat, v, rule);
+    ctx.record(rule, parts, ph);
+    obj[key] = ph;
+    return true;
+  }
+
+  var NODE_SKIP = Object.create(null);
+  ['name', 'id', 'type', 'typeVersion', 'position'].forEach(function (k) { NODE_SKIP[k] = 1; });
+  function processNode(ctx, node, index) {
+    if (!isObj(node)) return;
+    ctx.node = typeof node.name === 'string' && node.name ? node.name : '(node ' + (index + 1) + ')';
+    ctx.type = typeof node.type === 'string' ? node.type : '';
+    nodeNameWarning(ctx, node.name);
+
+    if (ctx.on('credentials') && isObj(node.credentials)) {
+      Object.keys(node.credentials).forEach(function (t) {
+        var c = node.credentials[t];
+        if (!isObj(c)) return;
+        setPlaceholder(ctx, c, 'id', 'CREDENTIAL_ID', 'credentials', ['credentials', t, 'id']);
+        setPlaceholder(ctx, c, 'name', 'CREDENTIAL_NAME', 'credentials', ['credentials', t, 'name']);
+      });
+    }
+    if (ctx.on('webhook-paths')) {
+      var params = isObj(node.parameters) ? node.parameters : null;
+      if (params && /webhook|formtrigger|chattrigger|mcptrigger/i.test(ctx.type)) setPlaceholder(ctx, params, 'path', 'WEBHOOK_PATH', 'webhook-paths', ['parameters', 'path']);
+      if (params && /\.wait$/i.test(ctx.type)) setPlaceholder(ctx, params, 'webhookSuffix', 'WEBHOOK_PATH', 'webhook-paths', ['parameters', 'webhookSuffix']);
+      setPlaceholder(ctx, node, 'webhookId', 'WEBHOOK_ID', 'webhook-paths', ['webhookId']);
+    }
+    Object.keys(node).forEach(function (k) {
+      if (NODE_SKIP[k] || k === 'credentials' && ctx.on('credentials')) return;
+      visit(ctx, node, k, [k]);
+    });
+  }
+
+  function nodeNameWarning(ctx, name) {
+    if (typeof name !== 'string' || !name) return;
+    var risky = name.replace(RX_EMAIL, function (m) { return emailOk(m) ? '\u0001' : m; }).indexOf('\u0001') >= 0 ||
+      /\+\d[\d ()\-.]{6,18}\d/.test(name) || FORMATS.some(function (f) { f.rx.lastIndex = 0; return f.rx.test(name); });
+    if (risky) ctx.warn({ type: 'node-name-private', node: name, message: 'This node name looks private. Names are not changed, because connections use them. Rename the node in n8n if it matters.' });
+  }
+
+  function hideValues(x, counter) {
+    if (typeof x === 'string') { if (x === '' || x === HIDDEN) return x; counter.n += 1; return HIDDEN; }
+    if (typeof x === 'number') { if (x === 0) return x; counter.n += 1; return 0; }
+    if (Array.isArray(x)) return x.map(function (y) { return hideValues(y, counter); });
+    if (isObj(x)) { var o = {}; Object.keys(x).forEach(function (k) { o[k] = hideValues(x[k], counter); }); return o; }
+    return x;
+  }
+
+  function processPinData(ctx, wf) {
+    if (!has(wf, 'pinData')) return;
+    var mode = ctx.opts.pinData;
+    if (!ctx.on('pin-data')) mode = 'keep';
+    if (mode === 'remove') {
+      ctx.record('pin-data', ['pinData'], '(removed)', '(workflow)');
+      delete wf.pinData;
+      return;
+    }
+    if (mode === 'values' && isObj(wf.pinData)) {
+      Object.keys(wf.pinData).forEach(function (nodeName) {
+        var c = { n: 0 };
+        wf.pinData[nodeName] = hideValues(wf.pinData[nodeName], c);
+        if (c.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, nodeName); ctx.findings[ctx.findings.length - 1].count = c.n; }
+      });
+      return;
+    }
+    // keep: ordinary rules still apply to what is inside
+    if (isObj(wf.pinData)) {
+      Object.keys(wf.pinData).forEach(function (nodeName) { ctx.node = nodeName; ctx.type = ''; visit(ctx, wf.pinData, nodeName, ['pinData']); });
+      ctx.node = '(workflow)';
+    }
+  }
+
+  function processWorkflow(ctx, wf) {
+    if (!isObj(wf)) return;
+    var isWf = Array.isArray(wf.nodes);
+    ctx.node = '(workflow)'; ctx.type = '';
+    if (ctx.on('instance-ids')) {
+      if (isWf) setPlaceholder(ctx, wf, 'id', 'WORKFLOW_ID', 'instance-ids', ['id']);
+      if (isObj(wf.meta)) setPlaceholder(ctx, wf.meta, 'instanceId', 'INSTANCE_ID', 'instance-ids', ['meta', 'instanceId']);
+      if (isObj(wf.settings)) setPlaceholder(ctx, wf.settings, 'errorWorkflow', 'WORKFLOW_ID', 'instance-ids', ['settings', 'errorWorkflow']);
+    }
+    if (isWf) wf.nodes.forEach(function (n, i) { processNode(ctx, n, i); });
+    ctx.node = '(workflow)'; ctx.type = '';
+    processPinData(ctx, wf);
+    ctx.node = '(workflow)'; ctx.type = '';
+    Object.keys(wf).forEach(function (k) {
+      if (k === 'nodes' && isWf || k === 'connections' || k === 'pinData' || k === 'id' && isWf || k === 'versionId') return;
+      visit(ctx, wf, k, [k]);
+    });
+  }
+
+  // A secret found by a structured rule is replaced everywhere else it appears as well.
+  function sweepable(it) {
+    var v = it.value;
+    // Names are only swept when they are distinctive (several words or long): a tab called "Orders" must not rewrite every "Orders" in the file.
+    if (it.cat === 'CREDENTIAL_NAME' || it.cat === 'RESOURCE_NAME') return v.length >= 12 || (/\s/.test(v) && v.length >= 8);
+    if (it.cat === 'WEBHOOK_PATH') return v.length >= 12 && looksSecret(v);
+    if (it.cat === 'N8N_HOST') return v.length >= 8;
+    return v.length >= 8 && (/\d/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v)));
+  }
+  function replaceBounded(s, needle, rep) {
+    var out = '', from = 0, i;
+    while ((i = s.indexOf(needle, from)) >= 0) {
+      var before = i > 0 ? s.charAt(i - 1) : '', after = s.charAt(i + needle.length);
+      if (/[A-Za-z0-9_]/.test(before) || /[A-Za-z0-9_]/.test(after)) { out += s.slice(from, i + needle.length); }
+      else out += s.slice(from, i) + rep;
+      from = i + needle.length;
+    }
+    return out + s.slice(from);
+  }
+  function sweepWalk(ctx, items, parent, key, parts, skip) {
+    var v = parent[key];
+    if (typeof v === 'string') {
+      var s = v;
+      for (var i = 0; i < items.length; i++) {
+        if (s.indexOf(items[i].value) < 0) continue;
+        var t = replaceBounded(s, items[i].value, items[i].ph);
+        if (t !== s) { ctx.record(items[i].rule, parts, items[i].ph); s = t; }
+      }
+      parent[key] = s;
+    } else if (Array.isArray(v)) {
+      for (var j = 0; j < v.length; j++) sweepWalk(ctx, items, v, j, parts.concat(j), false);
+    } else if (isObj(v)) {
+      Object.keys(v).forEach(function (k) {
+        if (skip && (NODE_SKIP[k])) return;
+        sweepWalk(ctx, items, v, k, parts.concat(k), false);
+      });
+    }
+  }
+  function sweep(ctx, data) {
+    var items = ctx.sweepList.filter(sweepable).sort(function (a, b) { return b.value.length - a.value.length; });
+    if (!items.length) return;
+    var list = Array.isArray(data) ? data : [data];
+    list.forEach(function (wf) {
+      if (!isObj(wf)) return;
+      if (Array.isArray(wf.nodes)) wf.nodes.forEach(function (n, i) {
+        if (!isObj(n)) return;
+        ctx.node = typeof n.name === 'string' && n.name ? n.name : '(node ' + (i + 1) + ')';
+        Object.keys(n).forEach(function (k) { if (!NODE_SKIP[k]) sweepWalk(ctx, items, n, k, [k], false); });
+      });
+      ctx.node = '(workflow)';
+      Object.keys(wf).forEach(function (k) {
+        if (k === 'nodes' || k === 'connections' || k === 'id' || k === 'versionId') return;
+        if (k === 'pinData' && isObj(wf.pinData) && ctx.opts.pinData !== 'keep') return;
+        if (k === 'pinData') { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; return; }
+        sweepWalk(ctx, items, wf, k, [k], false);
+      });
+    });
+  }
+
+  // Long random-looking strings that no rule recognised: listed for a human look, never changed.
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function lookWalk(ctx, parent, key, parts, found) {
+    var v = parent[key];
+    if (typeof v === 'string') {
+      if (key === 'id' || key === 'versionId') return;
+      var re = /[A-Za-z0-9_\-]{24,}/g, m;
+      while ((m = re.exec(v))) {
+        var t = m[0];
+        if (UUID.test(t) || isPlaceholder(t) || !/\d/.test(t) || !/[A-Za-z]/.test(t) || /^n8n-nodes/.test(t) || /^[A-Za-z]+-[A-Za-z]+(-[A-Za-z]+)+$/.test(t)) continue;
+        found.push({ path: fmtPath(parts), length: t.length });
+        break;
+      }
+    } else if (Array.isArray(v)) v.forEach(function (_, i) { lookWalk(ctx, v, i, parts.concat(i), found); });
+    else if (isObj(v)) Object.keys(v).forEach(function (k) { lookWalk(ctx, v, k, parts.concat(k), found); });
+  }
+  function worthALook(ctx, data) {
+    var shown = 0, extra = 0;
+    (Array.isArray(data) ? data : [data]).forEach(function (wf) {
+      if (!isObj(wf)) return;
+      var scan = function (nodeName, holder, key, parts) {
+        var found = [];
+        lookWalk(ctx, holder, key, parts, found);
+        found.forEach(function (f) {
+          if (shown < 12) { ctx.warn({ type: 'possible-secret', node: nodeName, path: f.path, length: f.length, message: 'A long random-looking string was left as it is. Check it by hand.' }); shown += 1; } else extra += 1;
+        });
+      };
+      if (Array.isArray(wf.nodes)) wf.nodes.forEach(function (n, i) {
+        if (!isObj(n)) return;
+        var nm = typeof n.name === 'string' && n.name ? n.name : '(node ' + (i + 1) + ')';
+        Object.keys(n).forEach(function (k) { if (!NODE_SKIP[k]) scan(nm, n, k, [k]); });
+      });
+      Object.keys(wf).forEach(function (k) {
+        if (k === 'nodes' || k === 'connections' || k === 'pinData' || k === 'name' || k === 'id' || k === 'versionId') return;
+        scan('(workflow)', wf, k, [k]);
+      });
+    });
+    if (extra) ctx.warn({ type: 'possible-secret-more', node: '(workflow)', path: '', message: extra + ' more long strings were left as they are.' });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // input
+  // ---------------------------------------------------------------------------------------------------------------
+  function stripFence(text) {
+    var m = /^\s*```[A-Za-z]*[ \t]*\r?\n([\s\S]*?)\r?\n?```\s*$/.exec(text);
+    return m ? m[1] : text;
+  }
+  function parseInput(input) {
+    if (typeof input !== 'string') {
+      try { return { ok: true, data: JSON.parse(JSON.stringify(input)), text: JSON.stringify(input) }; }
+      catch (e) { return { ok: false, error: { message: 'That is not valid JSON data.' } }; }
+    }
+    var text = stripFence(input.replace(/^\uFEFF/, '')).trim();
+    if (!text) return { ok: false, error: { message: 'Paste a workflow JSON first. In n8n: select the nodes, copy with Ctrl+C, paste here. Or use Download in the workflow menu.' } };
+    try { return { ok: true, data: JSON.parse(text), text: text }; }
+    catch (e) {
+      var msg = String(e && e.message || e), pos = /position (\d+)/.exec(msg), line = null, col = null;
+      if (pos) { var before = text.slice(0, Number(pos[1])); line = before.split('\n').length; col = before.length - before.lastIndexOf('\n'); }
+      return { ok: false, error: { message: 'This is not valid JSON' + (line ? ' (line ' + line + ', column ' + col + ')' : '') + '. Copy the whole workflow, from the first { to the last }. ' + msg, line: line, column: col } };
+    }
+  }
+
+  function normalizeOptions(o) {
+    o = o || {};
+    var mode = o.pinData === 'remove' || o.pinData === 'keep' ? o.pinData : 'values';
+    return { pinData: mode, rules: isObj(o.rules) ? o.rules : {}, indent: typeof o.indent === 'number' ? o.indent : 2 };
+  }
+
+  function redact(input, options) {
+    var parsed = parseInput(input);
+    if (!parsed.ok) return { ok: false, error: parsed.error, findings: [], warnings: [], summary: { total: 0, byRule: {} } };
+    var opts = normalizeOptions(options), ctx = new Ctx(opts), data = parsed.data;
+    var list = Array.isArray(data) ? data : [data];
+
+    var looksLikeWorkflow = list.length > 0 && list.every(function (w) { return isObj(w) && Array.isArray(w.nodes); });
+    if (!looksLikeWorkflow) ctx.warn({ type: 'not-workflow', node: '(workflow)', message: 'This does not look like an n8n workflow (no "nodes" list). The general rules were still applied.' });
+    if (/[:\[,]\s*-?\d{16,}\s*(?=[,\]}])/.test(parsed.text)) ctx.warn({ type: 'large-number', node: '(workflow)', message: 'The JSON has a number with 16 or more digits. Numbers that long can lose their last digits when re-written; n8n usually stores such ids as text.' });
+
+    list.forEach(function (wf) { processWorkflow(ctx, wf); });
+    sweep(ctx, data);
+    worthALook(ctx, data);
+
+    var byRule = {}, total = 0;
+    ctx.findings.forEach(function (f) { byRule[f.rule] = (byRule[f.rule] || 0) + f.count; total += f.count; });
+    return { ok: true, output: JSON.stringify(data, null, opts.indent), data: data, findings: ctx.findings, warnings: ctx.warnings, summary: { total: total, byRule: byRule }, options: opts };
+  }
+
+  return { redact: redact, RULES: RULES, VERSION: VERSION, HIDDEN: HIDDEN };
+});
+
+/*! A made-up workflow for the "Try with a sample" button. Every key, address and number here is invented.
+    Key-shaped strings are put together from parts at run time so no scanner mistakes this file for a leak. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.N8nSample = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function build() {
+    var stripe = ['sk', 'live', 'q9Zf3KpLw82XhTb7NcVd4RjY'].join('_');
+    var queryKey = 'Zk3VdXq9LtZ4bNc8WdY3pHj6SfA1';
+    var slack = ['https://hooks.slack.com/services', 'T0K2M9XV4', 'B7L3ZP8NCQ', 'q9Zf3KpLw82XhTb7NcVd4RjY'].join('/');
+    var hookId = 'f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607';
+    var wf = {
+      name: 'Orders to billing and Google Sheets',
+      nodes: [
+        { parameters: { httpMethod: 'POST', path: hookId, responseMode: 'onReceived', options: {} }, id: '3d1f0c52-6a47-4a35-9c7e-0a2f1c5b8e11', name: 'New order', type: 'n8n-nodes-base.webhook', typeVersion: 2, position: [0, 0], webhookId: hookId },
+        {
+          parameters: {
+            assignments: { assignments: [
+              { id: 'a1', name: 'customerEmail', value: 'maria.lopez@northwind-supplies.com', type: 'string' },
+              { id: 'a2', name: 'phone', value: '+34 612 345 678', type: 'string' },
+              { id: 'a3', name: 'plan', value: 'starter', type: 'string' },
+            ] },
+            options: {},
+          },
+          id: '5e0b3c75-2d96-4f10-b8c4-7a2e3d9f0b51', name: 'Customer', type: 'n8n-nodes-base.set', typeVersion: 3.4, position: [220, 0],
+        },
+        {
+          parameters: {
+            method: 'POST',
+            url: 'https://billing.example-api.com/v2/invoices?api_key=' + queryKey + '&currency=eur',
+            sendHeaders: true,
+            headerParameters: { parameters: [
+              { name: 'Authorization', value: 'Bearer ' + stripe },
+              { name: 'Content-Type', value: 'application/json' },
+            ] },
+            sendBody: true, specifyBody: 'json',
+            jsonBody: '={{ JSON.stringify({ customer: $json.customerEmail }) }}',
+            options: {},
+          },
+          id: '6f1c4d86-3ea7-4021-89d5-8b3f4eaf1c62', name: 'Create invoice', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [440, 0],
+          credentials: { httpHeaderAuth: { id: 'Kq7ZxT3mV9pLw2Rb', name: 'Billing API header auth' } },
+        },
+        {
+          parameters: {
+            operation: 'append',
+            documentId: { __rl: true, value: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms', mode: 'list', cachedResultName: 'Northwind customers 2026', cachedResultUrl: 'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit' },
+            sheetName: { __rl: true, value: 'gid=0', mode: 'list', cachedResultName: 'Orders' },
+            options: {},
+          },
+          id: '7a2d5e97-4fb8-4132-9ae6-9c4a5fb02d73', name: 'Add row', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.5, position: [660, 0],
+          credentials: { googleSheetsOAuth2Api: { id: 'Hd5YjEq9ZfK3pLwA', name: 'Google Sheets (northwind)' } },
+        },
+        {
+          parameters: { jsCode: "// notify the team\nconst hook = '" + slack + "';\nconst adminPassword = 'Tr0ub4dor&3x!9';\nreturn $input.all();" },
+          id: '8b3e6fa8-50c9-4243-8bf7-ad5b60c13e84', name: 'Notify', type: 'n8n-nodes-base.code', typeVersion: 2, position: [880, 0],
+        },
+      ],
+      connections: {
+        'New order': { main: [[{ node: 'Customer', type: 'main', index: 0 }]] },
+        Customer: { main: [[{ node: 'Create invoice', type: 'main', index: 0 }]] },
+        'Create invoice': { main: [[{ node: 'Add row', type: 'main', index: 0 }]] },
+        'Add row': { main: [[{ node: 'Notify', type: 'main', index: 0 }]] },
+      },
+      pinData: {
+        'New order': [{ json: { headers: { host: 'acme-ops.app.n8n.cloud' }, body: { name: 'Maria Lopez', email: 'maria.lopez@northwind-supplies.com', total: 129 } } }],
+      },
+      settings: { executionOrder: 'v1', errorWorkflow: 'Mw3NcHd5YjEq9ZfK' },
+      id: 'Zq8LmP3xV7kRw2Tb',
+      meta: { instanceId: '3f6d1b9a7c2e5f48a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f6a7b' },
+    };
+    return JSON.stringify(wf, null, 2);
+  }
+
+  return { build: build };
+});
+
+/* Page logic. No network, no storage: the text you paste lives in this tab only. */
+(function () {
+  'use strict';
+  var R = window.N8nRedact, S = window.N8nSample;
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), output = $('output'), shadow = $('shadow'), pin = $('pin'), rulesBox = $('rules');
+  var lastText = '';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var GROUPS = [
+    ['secrets', 'Secrets'], ['identity', 'Who and where you are'], ['people', 'People'], ['data', 'Test data'],
+  ];
+
+  // ----- options: one checkbox per rule, built from the engine's own list -----
+  GROUPS.forEach(function (g) {
+    var rules = R.RULES.filter(function (r) { return r.group === g[0] && r.id !== 'pin-data'; });
+    if (!rules.length) return;
+    var fs = document.createElement('fieldset');
+    var lg = document.createElement('legend'); lg.textContent = g[1]; fs.appendChild(lg);
+    rules.forEach(function (r) {
+      var row = document.createElement('label'); row.className = 'check';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.value = r.id; cb.addEventListener('change', rerun);
+      var txt = document.createElement('span');
+      var t = document.createElement('span'); t.className = 't'; t.textContent = r.label;
+      var h = document.createElement('span'); h.className = 'h'; h.textContent = r.hint;
+      txt.appendChild(t); txt.appendChild(h); row.appendChild(cb); row.appendChild(txt); fs.appendChild(row);
+    });
+    rulesBox.appendChild(fs);
+  });
+  pin.addEventListener('change', rerun);
+
+  function options() {
+    var rules = {};
+    Array.prototype.forEach.call(rulesBox.querySelectorAll('input[type=checkbox]'), function (cb) { rules[cb.value] = cb.checked; });
+    return { rules: rules, pinData: pin.value };
+  }
+
+  // ----- run -----
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  function run(fromButton) {
+    var text = input.value;
+    if (!text.trim()) { showError('Paste a workflow first. In n8n: select all nodes, press Ctrl+C, then paste here.'); return; }
+    var res = R.redact(text, options());
+    if (!res.ok) { showError(res.error.message); return; }
+    lastText = res.output;
+    show(res, fromButton);
+  }
+  function rerun() { if (input.value.trim() && lastText) run(false); }
+
+  function showError(msg) {
+    $('result').hidden = true; $('report').hidden = true; $('empty').classList.remove('hide');
+    var box = $('messages');
+    $('result').hidden = false; $('result-title').textContent = 'Nothing to show yet';
+    $('counts').textContent = ''; output.textContent = ''; $('copy').disabled = true; $('download').disabled = true;
+    box.textContent = '';
+    var d = document.createElement('p'); d.className = 'notice err'; d.setAttribute('role', 'alert'); d.textContent = msg; box.appendChild(d);
+    $('empty').classList.add('hide');
+  }
+
+  var RX_CHIP = /(YOUR_[A-Z0-9_]+_\d+(?:@example\.com)?|\[redacted\])/g;
+  function renderOutput(text) {
+    output.textContent = '';
+    if (text.length > 400000) { output.textContent = text.slice(0, 100000) + '\n… (' + (text.length - 100000) + ' more characters. The copy button copies all of it.)'; return; }
+    var parts = text.split(RX_CHIP), i = 0;
+    var frag = document.createDocumentFragment();
+    parts.forEach(function (p, k) {
+      if (k % 2 === 1) { var s = document.createElement('span'); s.className = 'chip'; s.textContent = p; s.style.setProperty('--i', String(Math.min(i, 14))); i += 1; frag.appendChild(s); }
+      else if (p) frag.appendChild(document.createTextNode(p));
+    });
+    output.appendChild(frag);
+  }
+
+  function show(res, fromButton) {
+    $('empty').classList.add('hide');
+    $('result').hidden = false;
+    $('copy').disabled = false; $('download').disabled = false;
+    $('copy-status').textContent = ''; $('copy-status').className = 'copy-status';
+    var total = res.summary.total;
+    var nodeSet = {};
+    res.findings.forEach(function (f) { nodeSet[f.node] = 1; });
+    var nodesHit = Object.keys(nodeSet).length;
+    var title = total ? 'Replaced ' + plural(total, 'thing', 'things') + ' in ' + plural(nodesHit, 'place', 'places') : 'Nothing to replace was found';
+    $('result-title').textContent = title;
+    $('status').textContent = title + '.';
+
+    var by = {};
+    GROUPS.forEach(function (g) { by[g[0]] = 0; });
+    R.RULES.forEach(function (r) { by[r.group] += res.summary.byRule[r.id] || 0; });
+    var bits = GROUPS.filter(function (g) { return by[g[0]]; }).map(function (g) { return g[1] + ': ' + by[g[0]]; });
+    $('counts').textContent = bits.length ? bits.join('. ') + '.' : 'The usual places had nothing in them. Read the copy anyway.';
+
+    var box = $('messages'); box.textContent = '';
+    res.warnings.filter(function (w) { return w.type === 'not-workflow' || w.type === 'large-number'; }).forEach(function (w) {
+      var d = document.createElement('p'); d.className = 'notice warn'; d.textContent = w.message; box.appendChild(d);
+    });
+
+    renderOutput(res.output);
+    shadow.value = res.output;
+    report(res);
+    if (fromButton) {
+      $('result-title').focus({ preventScroll: true });
+      $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function report(res) {
+    var body = $('report-body'); body.textContent = '';
+    var order = [], groups = {};
+    res.findings.forEach(function (f) { if (!groups[f.node]) { groups[f.node] = []; order.push(f.node); } groups[f.node].push(f); });
+    order.forEach(function (name) {
+      var blk = document.createElement('div'); blk.className = 'node-block';
+      var h = document.createElement('h3'); h.textContent = name; blk.appendChild(h);
+      var ul = document.createElement('ul');
+      groups[name].forEach(function (f) {
+        var li = document.createElement('li');
+        var p = document.createElement('span'); p.className = 'path'; p.textContent = f.path + (f.count > 1 ? ' (' + f.count + ')' : '');
+        var w = document.createElement('span'); w.className = 'what'; w.textContent = f.label;
+        var ph = document.createElement('span'); ph.className = 'ph';
+        f.placeholders.slice(0, 3).forEach(function (x) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = x; ph.appendChild(c); });
+        if (f.placeholders.length > 3) { var m = document.createElement('small'); m.textContent = '+' + (f.placeholders.length - 3) + ' more'; ph.appendChild(m); }
+        li.appendChild(p); li.appendChild(w); li.appendChild(ph); ul.appendChild(li);
+      });
+      blk.appendChild(ul); body.appendChild(blk);
+    });
+    $('report').hidden = !order.length && !res.warnings.length;
+    if (!order.length) { var p0 = document.createElement('p'); p0.textContent = 'Nothing matched the rules.'; body.appendChild(p0); }
+
+    var looks = res.warnings.filter(function (w) { return w.type !== 'not-workflow' && w.type !== 'large-number'; });
+    var list = $('look-list'); list.textContent = '';
+    looks.forEach(function (w) {
+      var li = document.createElement('li');
+      li.textContent = (w.node ? w.node + (w.path ? ', ' + w.path : '') + ': ' : '') + w.message;
+      list.appendChild(li);
+    });
+    $('look').hidden = !looks.length;
+  }
+
+  // ----- copy and download -----
+  function setStatus(msg, fail) { var s = $('copy-status'); s.textContent = msg; s.className = 'copy-status' + (fail ? ' fail' : ''); }
+  function legacyCopy() {
+    try {
+      shadow.classList.remove('sr-only'); shadow.removeAttribute('aria-hidden');
+      shadow.focus(); shadow.select(); shadow.setSelectionRange(0, shadow.value.length);
+      var ok = document.execCommand && document.execCommand('copy');
+      shadow.classList.add('sr-only'); shadow.setAttribute('aria-hidden', 'true');
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function selectOutput() {
+    var r = document.createRange(); r.selectNodeContents(output);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  $('copy').addEventListener('click', function () {
+    if (!lastText) return;
+    var done = function () { setStatus('Copied. Read it once before you post it.'); };
+    var fallback = function () {
+      if (legacyCopy()) { done(); $('copy').focus(); return; }
+      output.focus(); selectOutput(); setStatus('Your browser blocked copying. The text is selected: press Ctrl+C.', true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(lastText).then(done, fallback);
+    else fallback();
+  });
+  $('download').addEventListener('click', function () {
+    if (!lastText) return;
+    var url = URL.createObjectURL(new Blob([lastText], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'workflow.redacted.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    setStatus('Downloaded workflow.redacted.json.');
+  });
+
+  // ----- input: button, paste, file, drop, sample -----
+  $('go').addEventListener('click', function () { run(true); });
+  input.addEventListener('paste', function () { setTimeout(function () { run(false); }, 0); });
+  input.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(true); } });
+  $('sample').addEventListener('click', function () { input.value = S.build(); run(true); });
+
+  function readFile(f) {
+    if (!f) return;
+    if (f.size > 30 * 1024 * 1024) { showError('That file is over 30 MB. An n8n workflow is normally well under 1 MB.'); return; }
+    var fr = new FileReader();
+    fr.onload = function () { input.value = String(fr.result); run(true); };
+    fr.onerror = function () { showError('The file could not be read.'); };
+    fr.readAsText(f);
+  }
+  $('file').addEventListener('change', function (e) { readFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { input.addEventListener(ev, function (e) { e.preventDefault(); input.classList.add('dragging'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { input.addEventListener(ev, function () { input.classList.remove('dragging'); }); });
+  input.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { e.preventDefault(); readFile(f); }
+  });
+})();
+</script>
+</body>
+</html>
