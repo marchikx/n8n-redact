@@ -67,7 +67,7 @@ test('deeply nested JSON does not crash the page', () => {
 // ---------------------------------------------------------------------------------------------------------------
 // What the shipped source may not contain: no network, no storage, no HTML injection, no dynamic code
 // ---------------------------------------------------------------------------------------------------------------
-const FORBIDDEN = [/\bfetch\s*\(/, /XMLHttpRequest/, /WebSocket/, /sendBeacon/, /localStorage/, /sessionStorage/, /indexedDB/, /document\.cookie/, /\.innerHTML\b/, /\.outerHTML\b/, /insertAdjacentHTML/, /document\.write/, /\beval\s*\(/, /new Function/, /\bimport\s*\(/, /importScripts/, /navigator\.serviceWorker/, /window\.open/, /location\s*(\.href)?\s*=[^=]/];
+const { FORBIDDEN } = require('./helpers');
 const SRC_DIR = path.join(__dirname, '..', 'src');
 for (const f of fs.readdirSync(SRC_DIR).filter((n) => /\.(js|html|css)$/.test(n))) {
   test(`source ${f} has no network, storage, HTML-injection or dynamic-code calls`, () => {

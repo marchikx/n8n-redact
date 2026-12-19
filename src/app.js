@@ -38,15 +38,15 @@
   // ----- run -----
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  function run(fromButton) {
+  function run(fromButton, isRerun) {
     var text = input.value;
     if (!text.trim()) { showError('Paste a workflow first. In n8n: select all nodes, press Ctrl+C, then paste here.'); return; }
     var res = R.redact(text, options());
     if (!res.ok) { showError(res.error.message); return; }
     lastText = res.output;
-    show(res, fromButton);
+    show(res, fromButton, isRerun);
   }
-  function rerun() { if (input.value.trim() && lastText) run(false); }
+  function rerun() { if (input.value.trim() && lastText) run(false, true); }
 
   function showError(msg) {
     $('result').hidden = true; $('report').hidden = true; $('empty').classList.remove('hide');
@@ -71,9 +71,12 @@
     output.appendChild(frag);
   }
 
-  function show(res, fromButton) {
+  function show(res, fromButton, isRerun) {
     $('empty').classList.add('hide');
-    $('result').hidden = false;
+    var box0 = $('result'), wasHidden = box0.hidden;
+    box0.hidden = false;
+    if (wasHidden) { box0.classList.remove('enter'); void box0.offsetWidth; box0.classList.add('enter'); }
+    output.classList.toggle('fresh', !isRerun);
     $('copy').disabled = false; $('download').disabled = false;
     $('copy-status').textContent = ''; $('copy-status').className = 'copy-status';
     var total = res.summary.total;

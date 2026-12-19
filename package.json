@@ -8,7 +8,8 @@
     "test": "node --test \"test/*.test.js\"",
     "build": "node scripts/build.mjs",
     "mutate": "node scripts/mutate.mjs",
-    "check": "npm run build && npm test && npm run mutate"
+    "mutate:page": "node scripts/mutate-build.mjs",
+    "check": "npm run build && npm test && npm run mutate && npm run mutate:page"
   },
   "engines": { "node": ">=20" }
 }

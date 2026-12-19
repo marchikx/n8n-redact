@@ -70,4 +70,7 @@ function strings(x, acc) {
   return acc;
 }
 
-module.exports = { FAKE, expand, loadFixture, node, wf, http, code, note, set, strings };
+// What the shipped page and source may not contain: no network, no storage, no HTML injection, no dynamic code.
+const FORBIDDEN = [/\bfetch\s*\(/, /XMLHttpRequest/, /WebSocket/, /sendBeacon/, /localStorage/, /sessionStorage/, /indexedDB/, /document\.cookie/, /\.innerHTML\b/, /\.outerHTML\b/, /insertAdjacentHTML/, /document\.write/, /\beval\s*\(/, /new Function/, /\bimport\s*\(/, /importScripts/, /navigator\.serviceWorker/, /window\.open/, /location\s*(\.href)?\s*=[^=]/];
+
+module.exports = { FORBIDDEN, FAKE, expand, loadFixture, node, wf, http, code, note, set, strings };

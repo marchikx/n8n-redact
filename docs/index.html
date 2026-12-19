@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QjphEXLaICYWSu9OFXonPiuECwT5V/bKDISHy6/TzY8='; style-src 'sha256-xq1h+wkxaqOn2YBlW5cUmGkzmtXLKM4bS2KaqotYNMY='; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/IsK/P6kto7f4aojhI6/RcRlrn0V2W/oZIM73UHsxdY='; style-src 'sha256-rUnqfYbDYACxAXa2yWwaXICkFAKEf/b7xCeJ8tocXeU='; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redact an n8n workflow before you share it</title>
 <meta name="description" content="Free, no sign-up. Paste an n8n workflow JSON and get a copy without keys, emails, webhook paths, credential names, your instance ID and pinned data. Runs in your browser tab.">
@@ -16,6 +16,7 @@
   --ink: #141922;
   --muted: #4a5364;
   --line: #cdd3dd;
+  --edge: #6f7a8c;
   --bar: #1a2030;
   --accent: #b4123f;
   --accent-dark: #8e0c30;
@@ -32,7 +33,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; -webkit-tap-hig
 a, button, summary, label, select { touch-action: manipulation; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
-  font: 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font: 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
 }
 .wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
@@ -40,6 +41,7 @@ h1 { font-size: clamp(2rem, 6.4vw, 3.25rem); letter-spacing: -0.01em; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.0625rem; font-family: var(--sans); font-weight: 650; line-height: 1.3; }
 p { margin: 0; }
+.lede, .hint, .after, .notice, .about p, .check .h, footer.site p, ul.plain li, section.verify li { text-wrap: pretty; }
 a { color: var(--accent-dark); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 code, pre, textarea, .mono { font-family: var(--mono); }
@@ -67,7 +69,7 @@ label.field, .field-title { display: block; font-weight: 650; margin-bottom: 0.4
 .hint { color: var(--muted); font-size: 0.9375rem; margin-top: 0.4rem; }
 textarea#input {
   width: 100%; min-height: 11rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
-  background: var(--paper); color: var(--ink); border: 1px solid #98a2b3; border-radius: 8px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px;
   font-size: 0.875rem; line-height: 1.5; tab-size: 2;
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
@@ -83,8 +85,9 @@ textarea#input.dragging { border-color: var(--accent); background: #fff7f9; box-
 .btn:active { transform: scale(0.97); }
 .btn.primary { background: var(--accent); color: #fff; }
 .btn.primary:hover { background: var(--accent-dark); }
-.btn.secondary { background: var(--paper); color: var(--ink); border-color: #98a2b3; }
+.btn.secondary { background: var(--paper); color: var(--ink); border-color: var(--edge); }
 .btn.secondary:hover { border-color: var(--ink); }
+.btn.link:hover { color: var(--ink); }
 .btn.link { background: none; color: var(--accent-dark); padding-inline: 0.3rem; text-decoration: underline; text-underline-offset: 0.18em; }
 #file:focus-visible + label.btn { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -98,11 +101,13 @@ legend { font-weight: 650; padding: 0; margin-bottom: 0.25rem; }
 .check input { width: 1.25rem; height: 1.25rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
 .check .t { font-weight: 550; display: block; }
 .check .h { color: var(--muted); font-size: 0.875rem; display: block; line-height: 1.4; }
-select { font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; border: 1px solid #98a2b3; border-radius: 8px; background: var(--paper); color: var(--ink); max-width: 100%; }
+select { font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); max-width: 100%; }
 
-.out-empty { color: var(--muted); border: 1px dashed #98a2b3; border-radius: 8px; padding: 1.1rem 1rem; display: none; }
+.out-empty { color: var(--muted); border: 1px dashed var(--edge); border-radius: 8px; padding: 1.1rem 1rem; display: none; }
 @media (min-width: 62rem) { .out-empty { display: block; } .out-empty.hide { display: none; } }
 #result[hidden] { display: none; }
+#result.enter { animation: rise 0.22s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .out-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
 .out-head h2 { font-size: 1.375rem; }
 .out-head h2:focus { outline: none; }
@@ -111,14 +116,15 @@ select { font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; border: 1px
 .notice.warn { background: var(--warn-bg); border-color: #e7c675; color: var(--warn-ink); }
 .notice.err { background: #fdecef; border-color: #e8a3b2; color: #7a0d2c; margin-top: 0.75rem; }
 pre#output {
-  margin: 0.75rem 0 0; padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid #98a2b3; border-radius: 8px;
+  margin: 0.75rem 0 0; padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
   font-size: 0.8125rem; line-height: 1.55; max-height: 26rem; overflow: auto; white-space: pre; tab-size: 2;
 }
 pre#output:focus-visible { outline-offset: 0; }
 .chip {
   display: inline-block; background: var(--bar); color: #fff; padding: 0 0.35em; margin-inline: 0.05em; border-radius: 3px;
-  font-family: var(--mono); font-size: 0.95em; line-height: 1.45; white-space: nowrap; animation: stamp 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 28ms);
+  font-family: var(--mono); font-size: 0.95em; line-height: 1.45; white-space: nowrap;
 }
+#output.fresh .chip { animation: stamp 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
 @keyframes stamp { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .copy-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; align-items: center; }
 .copy-status { color: var(--ok); font-weight: 600; min-height: 1.5rem; }
@@ -723,18 +729,27 @@ footer.site p + p { margin-top: 0.5rem; }
       delete wf.pinData;
       return;
     }
-    if (mode === 'values' && isObj(wf.pinData)) {
-      Object.keys(wf.pinData).forEach(function (nodeName) {
-        var c = { n: 0 };
-        wf.pinData[nodeName] = hideValues(wf.pinData[nodeName], c);
-        if (c.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, nodeName); ctx.findings[ctx.findings.length - 1].count = c.n; }
-      });
+    if (mode === 'values') {
+      if (isObj(wf.pinData)) {
+        Object.keys(wf.pinData).forEach(function (nodeName) {
+          var c = { n: 0 };
+          wf.pinData[nodeName] = hideValues(wf.pinData[nodeName], c);
+          if (c.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, nodeName); ctx.findings[ctx.findings.length - 1].count = c.n; }
+        });
+      } else {
+        // an unexpected shape (array, text, number) must not reach the output untouched
+        var c2 = { n: 0 };
+        wf.pinData = hideValues(wf.pinData, c2);
+        if (c2.n > 0) { ctx.record('pin-data', ['pinData'], HIDDEN, '(workflow)'); ctx.findings[ctx.findings.length - 1].count = c2.n; }
+      }
       return;
     }
     // keep: ordinary rules still apply to what is inside
     if (isObj(wf.pinData)) {
       Object.keys(wf.pinData).forEach(function (nodeName) { ctx.node = nodeName; ctx.type = ''; visit(ctx, wf.pinData, nodeName, ['pinData']); });
       ctx.node = '(workflow)';
+    } else {
+      visit(ctx, wf, 'pinData', ['pinData']);
     }
   }
 
@@ -810,7 +825,11 @@ footer.site p + p { margin-top: 0.5rem; }
       Object.keys(wf).forEach(function (k) {
         if (k === 'nodes' || k === 'connections' || k === 'id' || k === 'versionId') return;
         if (k === 'pinData' && isObj(wf.pinData) && ctx.opts.pinData !== 'keep') return;
-        if (k === 'pinData') { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; return; }
+        if (k === 'pinData') {
+          if (isObj(wf.pinData)) { Object.keys(wf.pinData).forEach(function (nn) { ctx.node = nn; sweepWalk(ctx, items, wf.pinData, nn, ['pinData'], false); }); ctx.node = '(workflow)'; }
+          else sweepWalk(ctx, items, wf, 'pinData', ['pinData'], false);
+          return;
+        }
         sweepWalk(ctx, items, wf, k, [k], false);
       });
     });
@@ -1024,15 +1043,15 @@ footer.site p + p { margin-top: 0.5rem; }
   // ----- run -----
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  function run(fromButton) {
+  function run(fromButton, isRerun) {
     var text = input.value;
     if (!text.trim()) { showError('Paste a workflow first. In n8n: select all nodes, press Ctrl+C, then paste here.'); return; }
     var res = R.redact(text, options());
     if (!res.ok) { showError(res.error.message); return; }
     lastText = res.output;
-    show(res, fromButton);
+    show(res, fromButton, isRerun);
   }
-  function rerun() { if (input.value.trim() && lastText) run(false); }
+  function rerun() { if (input.value.trim() && lastText) run(false, true); }
 
   function showError(msg) {
     $('result').hidden = true; $('report').hidden = true; $('empty').classList.remove('hide');
@@ -1057,9 +1076,12 @@ footer.site p + p { margin-top: 0.5rem; }
     output.appendChild(frag);
   }
 
-  function show(res, fromButton) {
+  function show(res, fromButton, isRerun) {
     $('empty').classList.add('hide');
-    $('result').hidden = false;
+    var box0 = $('result'), wasHidden = box0.hidden;
+    box0.hidden = false;
+    if (wasHidden) { box0.classList.remove('enter'); void box0.offsetWidth; box0.classList.add('enter'); }
+    output.classList.toggle('fresh', !isRerun);
     $('copy').disabled = false; $('download').disabled = false;
     $('copy-status').textContent = ''; $('copy-status').className = 'copy-status';
     var total = res.summary.total;
