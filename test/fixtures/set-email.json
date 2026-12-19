@@ -1,0 +1,53 @@
+{
+  "name": "Welcome email for new customers",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2c3d4e5-0001-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "email", "value": "maria.lopez@northwind-supplies.com", "type": "string" },
+            { "id": "f2", "name": "phone", "value": "+34 612 345 678", "type": "string" },
+            { "id": "f3", "name": "plan", "value": "starter", "type": "string" },
+            { "id": "f4", "name": "adminPassword", "value": "%%PASSWORD%%", "type": "string" },
+            { "id": "f5", "name": "fullName", "value": "={{ $json.first + ' ' + $json.last }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-0002-4000-8000-000000000002",
+      "name": "Customer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Welcome",
+        "message": "Hi! Questions? Write to billing@northwind-supplies.com or call (415) 555-0132.",
+        "options": { "bccList": "ops@northwind-supplies.com" }
+      },
+      "id": "b2c3d4e5-0003-4000-8000-000000000003",
+      "name": "Send welcome",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [440, 0],
+      "webhookId": "%%WEBHOOK_ID%%",
+      "credentials": { "gmailOAuth2": { "id": "%%CRED_ID_1%%", "name": "Gmail account (maria.lopez@northwind-supplies.com)" } }
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": { "main": [[{ "node": "Customer", "type": "main", "index": 0 }]] },
+    "Customer": { "main": [[{ "node": "Send welcome", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {},
+  "meta": { "instanceId": "%%INSTANCE_ID%%" }
+}

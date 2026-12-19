@@ -1,0 +1,54 @@
+{
+  "name": "Lead to Google Sheets",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "%%WEBHOOK_UUID%%", "options": {} },
+      "id": "c3d4e5f6-0001-4000-8000-000000000001",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "%%WEBHOOK_UUID%%"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "%%SHEET_ID%%", "mode": "list", "cachedResultName": "Northwind customers 2026", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/%%SHEET_ID%%/edit?usp=drivesdk" },
+        "sheetName": { "__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Leads", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/%%SHEET_ID%%/edit#gid=0" },
+        "columns": { "mappingMode": "autoMapInputData", "value": {}, "matchingColumns": [], "schema": [] },
+        "options": {}
+      },
+      "id": "c3d4e5f6-0002-4000-8000-000000000002",
+      "name": "Add row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [220, 0],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "%%CRED_ID_2%%", "name": "Google Sheets (northwind)" } }
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "gpt-4o-mini", "mode": "list", "cachedResultName": "gpt-4o-mini" },
+        "options": {}
+      },
+      "id": "c3d4e5f6-0003-4000-8000-000000000003",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [220, 200]
+    }
+  ],
+  "connections": {
+    "Lead form": { "main": [[{ "node": "Add row", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {
+    "Lead form": [
+      {
+        "json": {
+          "headers": { "host": "acme-ops.app.n8n.cloud", "user-agent": "Mozilla/5.0", "x-forwarded-for": "203.0.113.42" },
+          "body": { "name": "Maria Lopez", "email": "maria.lopez@northwind-supplies.com", "phone": "+34 612 345 678", "company": "Northwind Supplies", "employees": 48, "newsletter": true, "notes": null }
+        }
+      }
+    ]
+  },
+  "meta": { "instanceId": "%%INSTANCE_ID%%" }
+}

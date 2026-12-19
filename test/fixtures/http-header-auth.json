@@ -1,0 +1,84 @@
+{
+  "name": "Sync paid orders to billing API",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } },
+      "id": "7c1f0c52-6a47-4a35-9c7e-0a2f1c5b8e11",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.billing-example.com/v2/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer %%STRIPE_KEY%%" },
+            { "name": "X-API-Key", "value": "%%OPENAI_KEY%%" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Accept", "value": "application/json" }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "api_key", "value": "%%QUERY_KEY%%" },
+            { "name": "page", "value": "1" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "client_secret", "value": "%%CLIENT_SECRET%%" },
+            { "name": "customer", "value": "={{ $json.customerId }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d9a2b64-1c85-4e0f-a7b3-6f1d2c8e9a40",
+      "name": "Create invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "credentials": { "httpHeaderAuth": { "id": "%%CRED_ID_1%%", "name": "Billing API header auth" } }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.billing-example.com/v2/status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Basic %%BASIC_B64%%" }] },
+        "options": {}
+      },
+      "id": "5e0b3c75-2d96-4f10-b8c4-7a2e3d9f0b51",
+      "name": "Check status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "credentials": { "httpBasicAuth": { "id": "%%CRED_ID_2%%", "name": "Billing basic auth" } }
+    },
+    {
+      "parameters": { "content": "Billing API header auth was created by Maria. Do not remove it." },
+      "id": "6f1c4d86-3ea7-4021-89d5-8b3f4eaf1c62",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -160]
+    }
+  ],
+  "connections": {
+    "Every hour": { "main": [[{ "node": "Create invoice", "type": "main", "index": 0 }]] },
+    "Create invoice": { "main": [[{ "node": "Check status", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "e5a1f7c3-9b24-4d86-a0c1-3f2e8d7b6a95",
+  "id": "Zq8LmP3xV7kRw2Tb",
+  "meta": { "templateCredsSetupCompleted": true, "instanceId": "%%INSTANCE_ID%%" },
+  "tags": []
+}
