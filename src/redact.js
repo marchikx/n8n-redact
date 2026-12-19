@@ -229,8 +229,16 @@
     return s;
   }
 
+  // A bare IPv4 address is reserved (left alone) only when it is private, loopback, link-local, documentation or not a
+  // server address at all; the public IP of a self-hosted n8n in a webhook URL is replaced like any other host.
+  function isReservedIpv4(a, b, c) {
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+      (a === 169 && b === 254) || (a === 192 && b === 0 && c === 2) || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113);
+  }
   function isReservedHost(h) {
     h = h.toLowerCase();
+    var ip = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ip) return isReservedIpv4(+ip[1], +ip[2], +ip[3]);
     return !/[a-z]/.test(h.replace(/\./g, '')) || h === 'localhost' || /(^|\.)(localhost|test|invalid|example|local|internal)$/.test(h) ||
       /(^|\.)example\.(com|org|net)$/.test(h) || h === 'host.docker.internal' || /^your_/i.test(h);
   }

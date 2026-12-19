@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/IsK/P6kto7f4aojhI6/RcRlrn0V2W/oZIM73UHsxdY='; style-src 'sha256-rUnqfYbDYACxAXa2yWwaXICkFAKEf/b7xCeJ8tocXeU='; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1iwaNdhYHbD8+8zI/iiI+17UqHin6OFmv1YrD7o/4Ls='; style-src 'sha256-47MWNS+oQ59Hk9Rbu0mLcGmXwIqDp0yrUJbr5Ebhe8o='; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redact an n8n workflow before you share it</title>
 <meta name="description" content="Free, no sign-up. Paste an n8n workflow JSON and get a copy without keys, emails, webhook paths, credential names, your instance ID and pinned data. Runs in your browser tab.">
@@ -68,7 +68,7 @@ header.site .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justi
 label.field, .field-title { display: block; font-weight: 650; margin-bottom: 0.4rem; }
 .hint { color: var(--muted); font-size: 0.9375rem; margin-top: 0.4rem; }
 textarea#input {
-  width: 100%; min-height: 11rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
+  width: 100%; min-height: 8.5rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
   background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px;
   font-size: 0.875rem; line-height: 1.5; tab-size: 2;
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
@@ -174,7 +174,7 @@ footer.site p + p { margin-top: 0.5rem; }
   <div class="wrap">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">Redact an n8n workflow before you share it</h1>
-      <p class="lede">Paste the workflow JSON. You get a copy where keys, emails, webhook paths, credential names, your instance ID and pinned data are replaced by readable placeholders, so the person helping you can still follow it. <strong>Nothing is sent or stored.</strong> <a href="#verify">Check it yourself</a>.</p>
+      <p class="lede">Paste the workflow JSON. You get a copy where keys, emails, webhook paths, credential names, your instance ID and pinned data are replaced by readable placeholders, so the person helping you can still follow it. <strong>Nothing is sent or stored.</strong> <a href="#verify">Check it yourself</a> or <a href="https://github.com/marchikx/n8n-redact/blob/main/src/redact.js">read the code</a> (open source, MIT).</p>
     </section>
 
     <noscript><p class="nojs">This page needs JavaScript to work. It makes no network requests, and the script is in this one file.</p></noscript>
@@ -223,7 +223,7 @@ footer.site p + p { margin-top: 0.5rem; }
             <button type="button" class="btn secondary" id="download">Download .json</button>
             <span class="copy-status" id="copy-status" role="status"></span>
           </div>
-          <p class="after">Read the copy before you post it: this page cannot know everything in your workflow. Stuck with the workflow itself? <a id="mail-help" href="mailto:andrii@solurasystems.com?subject=n8n%20workflow%20(ref%3A%20forum-redact)&amp;body=What%20goes%20wrong%3A%0A%0AHow%20often%3A%0A%0AWhich%20apps%3A%0A%0A">Email me one sentence about what goes wrong</a>.</p>
+          <p class="after">Read the copy before you post it. The page does not know your customers' names, your own domain or other plain words in free text: search for those yourself. Stuck with the workflow itself? <a id="mail-help" href="mailto:andrii@solurasystems.com?subject=n8n%20workflow%20(ref%3A%20forum-redact)&amp;body=What%20goes%20wrong%3A%0A%0AHow%20often%3A%0A%0AWhich%20apps%3A%0A%0A">Email me one sentence about what goes wrong</a>.</p>
         </div>
       </div>
     </div>
@@ -492,8 +492,16 @@ footer.site p + p { margin-top: 0.5rem; }
     return s;
   }
 
+  // A bare IPv4 address is reserved (left alone) only when it is private, loopback, link-local, documentation or not a
+  // server address at all; the public IP of a self-hosted n8n in a webhook URL is replaced like any other host.
+  function isReservedIpv4(a, b, c) {
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+      (a === 169 && b === 254) || (a === 192 && b === 0 && c === 2) || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113);
+  }
   function isReservedHost(h) {
     h = h.toLowerCase();
+    var ip = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ip) return isReservedIpv4(+ip[1], +ip[2], +ip[3]);
     return !/[a-z]/.test(h.replace(/\./g, '')) || h === 'localhost' || /(^|\.)(localhost|test|invalid|example|local|internal)$/.test(h) ||
       /(^|\.)example\.(com|org|net)$/.test(h) || h === 'host.docker.internal' || /^your_/i.test(h);
   }
@@ -1108,6 +1116,9 @@ footer.site p + p { margin-top: 0.5rem; }
     report(res);
     if (fromButton) {
       $('result-title').focus({ preventScroll: true });
+      $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } else if (!isRerun && $('result').getBoundingClientRect().top > window.innerHeight - 120) {
+      // Pasted on a narrow screen: the copy appeared below the fold, so bring it into view (focus stays in the box).
       $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
   }

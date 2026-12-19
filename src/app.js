@@ -104,6 +104,9 @@
     if (fromButton) {
       $('result-title').focus({ preventScroll: true });
       $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } else if (!isRerun && $('result').getBoundingClientRect().top > window.innerHeight - 120) {
+      // Pasted on a narrow screen: the copy appeared below the fold, so bring it into view (focus stays in the box).
+      $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
   }
 

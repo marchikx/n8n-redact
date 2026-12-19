@@ -26,7 +26,7 @@ Node names are never changed, because the `connections` block points at them. A 
 | `text-assignments` | Keys written inside text or code: `"client_secret": "..."`, `const apiKey = "..."`, `DB_PASSWORD=...` in JSON bodies, Code nodes and sticky notes. |
 | `credentials` | The id and name of each credential (n8n exports these, never the secret itself). |
 | `webhook-paths` | The path of a Webhook node, `webhookId`, and the part after `/webhook/` in a URL. |
-| `instance-url` | `*.n8n.cloud` and any host that serves `/webhook/` URLs. |
+| `instance-url` | `*.n8n.cloud` and any host that serves `/webhook/` URLs, including a public IP address. `localhost` and private or documentation addresses stay. |
 | `instance-ids` | `meta.instanceId`, the workflow id, the error workflow and Execute Workflow targets. |
 | `resource-ids` | Resource locators such as a Google Sheets document id, its cached name and URL. AI model names stay. |
 | `emails` | Email addresses, everywhere, including notes and credential names. `example.com` addresses stay. |

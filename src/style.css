@@ -56,7 +56,7 @@ header.site .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justi
 label.field, .field-title { display: block; font-weight: 650; margin-bottom: 0.4rem; }
 .hint { color: var(--muted); font-size: 0.9375rem; margin-top: 0.4rem; }
 textarea#input {
-  width: 100%; min-height: 11rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
+  width: 100%; min-height: 8.5rem; max-height: 60vh; resize: vertical; padding: 0.8rem 0.9rem;
   background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px;
   font-size: 0.875rem; line-height: 1.5; tab-size: 2;
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;

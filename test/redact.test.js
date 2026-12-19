@@ -319,6 +319,28 @@ test('rule instance-url: cloud and self-hosted n8n addresses become a placeholde
   assert.ok(on(r, 'instance-url').length >= 2);
 });
 
+test('rule instance-url: a public IPv4 address of a self-hosted n8n is replaced, private and documentation addresses stay', () => {
+  const w = wf([
+    http('Public', { url: 'http://93.184.216.34:5678/webhook/orders' }),
+    http('Lan', { url: 'http://192.168.1.20:5678/webhook/orders' }),
+    http('Docker', { url: 'http://172.17.0.2:5678/webhook/orders' }),
+    http('Ten', { url: 'http://10.0.0.5:5678/webhook/orders' }),
+    http('Loop', { url: 'http://127.0.0.1:5678/webhook/orders' }),
+    http('Doc', { url: 'http://203.0.113.7:5678/webhook/orders' }),
+    http('Public172', { url: 'http://172.32.0.9/webhook/orders' }),
+  ]);
+  const r = run(w);
+  const u = JSON.parse(r.output).nodes.map((n) => n.parameters.url);
+  assert.match(u[0], /^http:\/\/YOUR_N8N_HOST_1\/webhook\//);
+  assert.ok(u[1].startsWith('http://192.168.1.20:5678/webhook/'));
+  assert.ok(u[2].startsWith('http://172.17.0.2:5678/webhook/'));
+  assert.ok(u[3].startsWith('http://10.0.0.5:5678/webhook/'));
+  assert.ok(u[4].startsWith('http://127.0.0.1:5678/webhook/'));
+  assert.ok(u[5].startsWith('http://203.0.113.7:5678/webhook/'));
+  assert.match(u[6], /^http:\/\/YOUR_N8N_HOST_2\/webhook\//);
+  assert.ok(!r.output.includes('93.184.216.34') && !r.output.includes('172.32.0.9'));
+});
+
 // ---------------------------------------------------------------------------------------------------------------
 // Rule: instance-ids
 // ---------------------------------------------------------------------------------------------------------------
